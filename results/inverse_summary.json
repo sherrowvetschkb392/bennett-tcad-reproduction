@@ -1,0 +1,40 @@
+{
+  "source_commit": "908a185c6dca960c1c7be411957a174d902a2193",
+  "test_count": 1000,
+  "inverse_checkpoint": "NN_inverse.keras",
+  "forward_checkpoint": "NN_forward_well_trained.keras",
+  "new_sentaurus_runs": 0,
+  "current_r2": {
+    "median": 0.9962121547538637,
+    "p05_linear": 0.9844736772462123,
+    "p05_author_index": 0.9844858462574936,
+    "n_below_0.95": 7
+  },
+  "derivative_r2_diagnostic": {
+    "median": 0.9640433800295796,
+    "p05_linear": 0.8666717379776413,
+    "p05_author_index": 0.8667464337549453,
+    "n_below_0.95": 352
+  },
+  "error_convention": "reference minus estimate in inverse_parameters.csv units",
+  "input_min": [
+    5e-11,
+    -10.301029995663981,
+    5e-11,
+    -10.301029995663981,
+    -3.2311742677852644e-27,
+    -4.440892098500626e-16,
+    -3.2311742677852644e-27,
+    -4.440892098500626e-16
+  ],
+  "input_max": [
+    1.249633488372093e-05,
+    -4.903218317096001,
+    0.00012389135105407882,
+    -3.9069592649876705,
+    3.80296830945961e-07,
+    1.737660352145986,
+    3.262490943644764e-06,
+    1.9353789055222148
+  ]
+}

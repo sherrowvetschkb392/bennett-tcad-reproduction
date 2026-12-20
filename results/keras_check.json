@@ -1,0 +1,26 @@
+{
+  "keras": "3.6.0",
+  "backend": "tensorflow",
+  "checks": {
+    "1000": {
+      "max_abs_score_difference": 9.403028383037082e-06,
+      "ranked_scores": [
+        0.5479956423699155,
+        0.7828461476441784,
+        0.8916300635943257
+      ]
+    },
+    "25000": {
+      "max_abs_score_difference": 2.5544482273875957e-07,
+      "ranked_scores": [
+        0.9985083696934792,
+        0.9989895749682318,
+        0.9994465876719512
+      ]
+    },
+    "inverse": {
+      "max_abs_score_difference": 2.8289118207958097e-06,
+      "max_abs_parameter_difference_fraction_of_span": 1.2107193470275786e-06
+    }
+  }
+}
