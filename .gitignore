@@ -1,0 +1,23 @@
+# Local environments, derived tensors and model checkpoints
+.deps/
+.venv*/
+.models/
+__pycache__/
+*.py[cod]
+*.zip
+*.h5
+*.keras
+*.npy
+*.npz
+*.log
+.pytest_cache/
+.ruff_cache/
+.env*
+*.pem
+*.key
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
+post/
+make_post.py
