@@ -1,0 +1,49 @@
+{
+  "source_commit": "908a185c6dca960c1c7be411957a174d902a2193",
+  "forward_checkpoint": "NN_forward_well_trained.keras",
+  "new_sentaurus_runs": 0,
+  "temperature_K": 300.0,
+  "threshold_meV": 51.703999572,
+  "training_barrier_range_meV": [
+    0.0584071309558567,
+    499.99343013033103
+  ],
+  "training_pool": 25000,
+  "test_count": 1000,
+  "included": 963,
+  "exclusions": {
+    "outside_at_center": 15,
+    "low_boundary": 11,
+    "high_boundary": 11
+  },
+  "groups": {
+    "below_2kBT": {
+      "n": 92,
+      "s_h5_per_meV": {
+        "p25": 0.00038753694342427806,
+        "median": 0.0004249712350880848,
+        "p75": 0.0005032650281550987
+      },
+      "s_h2p5_per_meV": {
+        "p25": 0.0003874736694173827,
+        "median": 0.00042487506504060047,
+        "p75": 0.0005031752999613934
+      },
+      "median_abs_relative_change": 0.00023320729229531212
+    },
+    "at_or_above_2kBT": {
+      "n": 871,
+      "s_h5_per_meV": {
+        "p25": 0.0014459388877266794,
+        "median": 0.004590451963890667,
+        "p75": 0.008640990079155607
+      },
+      "s_h2p5_per_meV": {
+        "p25": 0.0014454531442125089,
+        "median": 0.0045911742369716835,
+        "p75": 0.008643335229474166
+      },
+      "median_abs_relative_change": 0.00022303352306018986
+    }
+  }
+}

@@ -14,6 +14,7 @@ Bennett 等，[Deep Learning to Automate Parameter Extraction and Model Fitting 
 | 补充图 S3，充分训练的正向模型 | 作者的 NN_forward_well_trained.keras，1,000 组测试 | 数值不吻合，见下表 |
 | 补充图 S4、S5，公开逆向模型 | 8 个参数的绝对误差中位数和标准差均与图 S4 一致，图 S5 所述的异号误差比例为 77.2% | [核对 16 个数值](results/s4_released.csv)。公开模型标注训练规模 1,000 组，论文写 500 组，仍无法确认训练历史 |
 | 单独替换肖特基势垒，本项目新增 | 保持其余七项预测参数不变，换回原始势垒后 774/1,000 颗器件回代 R² 下降 | 与误差补偿相符。[四组输入组合](docs/barrier.md)均使用代理模型 |
+| [局部灵敏度](docs/sensitivity.md)，本项目新增 | 从 TCAD 设定值出发，上下扰动势垒 5 meV，保留 963 颗器件 | 其余组灵敏度中位数约为低势垒组的 10.8 倍。步长减半得到相近结果，未以 TCAD 验证导数 |
 | 逆向预训练和微调 | 原作者训练函数，512 组合成数据，预训练和微调各 1 轮，完成 1,000 次回代 | 仅检查流水线。未完成 100,000 组合成数据的完整训练 |
 | 图 5，实测器件 | 未运行 | 本工作使用作者已有的 Sentaurus 数据，没有重新运行 TCAD 或用实测器件验证 |
 
@@ -30,6 +31,7 @@ $py = ".\.venv\Scripts\python.exe"
 & $py inverse.py
 & $py paper_checks.py
 & $py probe_barrier.py
+& $py sensitivity.py
 & $py audit.py
 & $py verify_keras.py
 & $py train_forward.py --size 500 --seed 19700101 --scaling upstream
