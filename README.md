@@ -2,9 +2,20 @@
 
 Bennett 等，[Deep Learning to Automate Parameter Extraction and Model Fitting of Two-Dimensional Transistors](https://doi.org/10.34133/research.1103)，Research，2026。本文对照[预印本 v2](https://arxiv.org/pdf/2507.05134v2)和[作者仓库 908a185](https://github.com/RKABennett/deep-learning-for-transistor-parameter-extraction/tree/908a185c6dca960c1c7be411957a174d902a2193)。
 
-**结论为部分复现。** 公开正向模型在 1,000 个留出器件上表现接近论文描述，但补充图 S3 的三个数值均未精确复现。按作者示例从头训练了一次 500 组的正向模型，测试集 R² 中位数为 0.99641。公开逆向权重的电流回代中位 R² 为 0.99621，参数误差需单独评价。
+**部分复现。** 在同一批 500 组仿真数据上，我们分别训练了直接提取参数的逆向网络和使用 10 万组合成数据预训练再微调的逆向网络。后者在 1,000 颗测试器件上的回代 R² 第 5 百分位从 0.97748 提升到 0.98415，八个参数的绝对误差中位数均下降。这是固定划分下两套完整训练方案的比较。论文图 4A 的五次重采样、全部样本规模和实测验证尚未完成，补充图 S3 的三个分位数仍有差异。
 
-[逐步运行与核验](docs/protocol.md) · [逆向参数提取](docs/inverse.md) · [势垒替换实验](docs/barrier.md) · [每个器件的分数](results/scores.csv) · [训练日志](results/upstream-500-19700101/epochs.csv)
+[逐步运行与核验](docs/protocol.md) · [500 组逆向训练对照](docs/inverse_500.md) · [公开权重复测](docs/inverse.md) · [势垒替换实验](docs/barrier.md) · [局部灵敏度](docs/sensitivity.md)
+
+## 500 组逆向实验
+
+| 指标 | 直接训练 | 预训练完成、微调前 | 预训练后微调 |
+|---|---:|---:|---:|
+| 回代 R² 中位数 | 0.99636 | 0.99616 | 0.99751 |
+| 回代 R² 第 5 百分位 | 0.97748 | 0.98194 | 0.98415 |
+| 迁移率绝对误差中位数，cm²/(V·s) | 1.218 | 0.726 | 0.688 |
+| 势垒绝对误差中位数，meV | 31.07 | 21.59 | 16.18 |
+
+**曲线拟合改善并不保证个别参数更准。** 单独观察最后的微调，按原始势垒低于 2 kBT 分组，103 颗低势垒器件中有 70 颗出现回代 R² 上升、势垒误差同时增大的情况。分界由本项目选定。[逐组核对](results/inverse_500/barrier_groups.csv) · [全部指标和配对区间](results/inverse_500/contrasts.csv)
 
 ## 复现范围
 
@@ -15,8 +26,8 @@ Bennett 等，[Deep Learning to Automate Parameter Extraction and Model Fitting 
 | 补充图 S4、S5，公开逆向模型 | 8 个参数的绝对误差中位数和标准差均与图 S4 一致，图 S5 所述的异号误差比例为 77.2% | [核对 16 个数值](results/s4_released.csv)。公开模型标注训练规模 1,000 组，论文写 500 组，仍无法确认训练历史 |
 | 单独替换肖特基势垒，本项目新增 | 保持其余七项预测参数不变，换回原始势垒后 774/1,000 颗器件回代 R² 下降 | 与误差补偿相符。[四组输入组合](docs/barrier.md)均使用代理模型 |
 | [局部灵敏度](docs/sensitivity.md)，本项目新增 | 从 TCAD 设定值出发，上下扰动势垒 5 meV，保留 963 颗器件 | 其余组灵敏度中位数约为低势垒组的 10.8 倍。步长减半得到相近结果，未以 TCAD 验证导数 |
-| 逆向预训练和微调 | 原作者训练函数，512 组合成数据，预训练和微调各 1 轮，完成 1,000 次回代 | 仅检查流水线。未完成 100,000 组合成数据的完整训练 |
-| 图 5，实测器件 | 未运行 | 本工作使用作者已有的 Sentaurus 数据，没有重新运行 TCAD 或用实测器件验证 |
+| [图 4 的 500 组条件](docs/inverse_500.md) | 直接训练 956 轮，另一组预训练 40 轮、微调 198 轮 | 两组共享初始权重和 425/75 划分。基于 25,000 组训练的公开正向模型回代 |
+| 图 5，实测器件 | 未运行 | 本工作使用作者已有的 Sentaurus 数据，没有重新运行 TCAD。论文[方法部分](https://arxiv.org/pdf/2507.05134v2#page=16)说明实测收集 52 颗，排除 1 颗后评估 51 颗 |
 
 ## 运行入口
 
@@ -37,12 +48,16 @@ $py = ".\.venv\Scripts\python.exe"
 & $py train_forward.py --size 500 --seed 19700101 --scaling upstream
 & $py train_forward.py --size 500 --seed 19700101 --scaling train
 & $py train_inverse.py --smoke
+& $py train_inverse.py --direct
+& $py train_inverse.py
+& $py score_inverse.py
+& $py compare_inverse.py
 & $py -m unittest discover -v
 ```
 
-如果只需复核公开权重的评分，可安装 requirements.txt 并执行 fetch.py、recheck.py、inverse.py 和 audit.py。完整训练环境、各命令的输入与输出、测试说明和已知限制见[复现实验步骤](docs/protocol.md)。
+如果只需复核本次训练的分数，安装 requirements.txt，运行 `python fetch.py`、`python score_inverse.py --replay` 和 `python compare_inverse.py` 即可。直接运行离线测试无需下载上游数据。CPU 线程设置、各步输入输出及局限见[实验步骤](docs/protocol.md)。
 
-## 重训对照
+## 正向网络重训对照
 
 同一随机种子、同一组 425 个训练器件和 75 个验证器件，在相同 1,000 个器件上测试。P5 采用线性插值。0.95 是本项目用于计数的参考值。
 

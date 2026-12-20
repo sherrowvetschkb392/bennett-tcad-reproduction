@@ -6,17 +6,28 @@ as measurements of the paper's performance.
 
 import argparse
 import csv
+import hashlib
 import json
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
-from train_forward import load_upstream
-from recheck import ARCHIVE, BASE, OUT, V, read_dataset, score, forward, read_weights
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "3")
 import numpy as np
 
+from recheck import ARCHIVE, BASE, OUT, V, forward, read_dataset, read_weights, score
+from train_forward import load_upstream
 
-def run(te, cfg, smoke):
+
+def fingerprint(model):
+    digest = hashlib.sha256()
+    for w in model.get_weights():
+        digest.update(w.tobytes())
+    return digest.hexdigest()
+
+
+def run(te, cfg, smoke, direct=False):
     import tensorflow as tf
     import transistor_extract.utils_training as training
 
@@ -27,7 +38,9 @@ def run(te, cfg, smoke):
     saved = BASE / ".models" / tag / "final.weights.h5"
     if not saved.exists():
         raise FileNotFoundError("Run python train_forward.py first.")
-    work = BASE / ".models" / ("inverse-smoke" if smoke else "inverse-500")
+    variant = "direct" if direct else "augmented"
+    label = "inverse-smoke" if smoke else f"inverse-{variant}-500-{seed}"
+    work = BASE / ".models" / label
     work.mkdir(parents=True, exist_ok=True)
     with ZipFile(ARCHIVE) as z:
         root = z.namelist()[0]
@@ -46,6 +59,8 @@ def run(te, cfg, smoke):
     # Match the demo's order of model construction before pretraining.
     te.build_model_inverse(32, 2, 4, 8)
     inv = te.build_model_inverse(32, 2, 4, 8)
+    initial = fingerprint(inv)
+    fixed = fingerprint(fwd)
     # Verify the local forward checkpoint against its recorded held-out scores.
     ref_scores = np.loadtxt(
         OUT / tag / "test.csv", skiprows=1, delimiter=",", usecols=1
@@ -55,10 +70,16 @@ def run(te, cfg, smoke):
     np.testing.assert_allclose(
         score(x[25000:], reconstructed)[0], ref_scores, rtol=1e-5, atol=1e-5
     )
-    n = 512 if smoke else 100000
-    sx, sy = te.augment_data(
-        fwd, n, 8, np.array([xl, xh]), np.array([pl, ph]), V, save=False
-    )
+    n = 0 if direct else (512 if smoke else 100000)
+    phases = []
+    if n:
+        sx, sy = te.augment_data(
+            fwd, n, 8, np.array([xl, xh]), np.array([pl, ph]), V, save=False
+        )
+        phases.append(("pretraining", "_pre", sx, sy, int(0.85 * n)))
+        phases.append(("finetuning", "_ft", xs[order], ps[order], 425))
+    else:
+        phases.append(("training", "", xs[order], ps[order], 425))
     log = work / "epochs.csv"
     log.write_text("phase,cycle,epoch,loss,val_loss\n", encoding="utf8")
     history = {}
@@ -80,7 +101,9 @@ def run(te, cfg, smoke):
                         logs["val_loss"],
                     ]
                 )
-            if smoke:
+            # Methods, p. 16 caps each synthetic annealing step. The released
+            # helper otherwise relies solely on patience for every phase.
+            if smoke or (phase == "pretraining" and epoch + 1 >= 50):
                 self.model.stop_training = True
             if epoch % 10 == 0:
                 print(
@@ -88,10 +111,7 @@ def run(te, cfg, smoke):
                 )
 
     training.PrintEveryNEpochs = Trace
-    for phase, suffix, data, target, cut in [
-        ("pretraining", "pre", sx, sy, int(0.85 * n)),
-        ("finetuning", "ft", xs[order], ps[order], 425),
-    ]:
+    for phase, suffix, data, target, cut in phases:
         history[phase] = []
         conf = cfg["inverse_" + phase]
         labels = te.concat_X_and_Y(data, target)
@@ -104,12 +124,16 @@ def run(te, cfg, smoke):
             inv,
             phase + ".keras",
             fwd,
-            conf["lr0_inverse_" + suffix],
-            conf["ar_inverse_" + suffix],
-            1 if smoke else conf["N_anneals_inverse_" + suffix],
-            conf["patience_inverse_" + suffix],
-            conf["bs_inverse_" + suffix],
+            conf["lr0_inverse" + suffix],
+            conf["ar_inverse" + suffix],
+            1 if smoke else conf["N_anneals_inverse" + suffix],
+            conf["patience_inverse" + suffix],
+            conf["bs_inverse" + suffix],
         )
+        if not smoke:
+            inv.save_weights(work / (phase + ".weights.h5"))
+    if fingerprint(fwd) != fixed:
+        raise ArithmeticError("Forward weights changed during inverse training")
     estimates = inv.predict(xs[25000:], verbose=0)[:, :8]
     if estimates.shape != (1000, 8) or not np.isfinite(estimates).all():
         raise ArithmeticError("Invalid inverse parameters")
@@ -126,8 +150,22 @@ def run(te, cfg, smoke):
         "finite_roundtrips": len(r2),
     }
     if not smoke:
+        import keras
+
+        report.update(
+            variant=variant,
+            seed=seed,
+            forward_tag=tag,
+            initial_inverse_sha256=initial,
+            fixed_forward_sha256=fixed,
+            tensorflow=tf.__version__,
+            keras=keras.__version__,
+            numpy=np.__version__,
+            settings={phase: cfg["inverse_" + phase] for phase in history},
+        )
         report.update(median=float(np.median(r2)), p05=float(np.quantile(r2, 0.05)))
         np.savetxt(work / "scores.csv", r2, header="current_r2", comments="")
+        np.save(work / "estimates.npy", estimates)
         inv.save_weights(work / "final.weights.h5")
     (work / "report.json").write_text(
         json.dumps(report, indent=2) + "\n", encoding="utf8"
@@ -141,7 +179,13 @@ def run(te, cfg, smoke):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--smoke", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--smoke", action="store_true")
+    mode.add_argument(
+        "--direct",
+        action="store_true",
+        help="Use inverse_training without synthetic pretraining",
+    )
     options = parser.parse_args()
     with TemporaryDirectory() as temp:
-        run(*load_upstream(Path(temp)), options.smoke)
+        run(*load_upstream(Path(temp)), options.smoke, options.direct)

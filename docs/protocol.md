@@ -66,10 +66,13 @@ $$
 
 ```powershell
 & $py inverse.py
+& $py paper_checks.py
+& $py probe_barrier.py
+& $py sensitivity.py
 Get-Content -LiteralPath .\results\inverse_parameters.csv
 ```
 
-[逆向实验记录](inverse.md)说明了输入梯度、参数换算、八项误差以及电流与导数评价的区别。主要结果为电流回代 R²，导数仅作附加诊断。
+[逆向实验记录](inverse.md)说明了输入梯度、参数换算、八项误差以及电流与导数评价的区别。主要结果为电流回代 R²，导数仅作附加诊断。第二条命令从第一条保存的逐器件误差复算补充图 S4、S5。后两条分别做[势垒替换](barrier.md)与[固定步长的局部灵敏度分析](sensitivity.md)，这两项是本项目增加的诊断。
 
 ## 5. 核查缩放、分数定义和独立实现
 
@@ -98,7 +101,7 @@ Get-Content -LiteralPath .\results\inverse_parameters.csv
 
 每个实验目录中 split.csv 为训练与验证 ID，epochs.csv 为逐轮记录，test.csv 为测试器件四通道及平均分，metrics.json 为设置和汇总。训练检查点在本地 .models 目录下。
 
-## 7. 验证逆向训练流程
+## 7. 训练与比较逆向网络
 
 ```powershell
 & $py train_inverse.py --smoke
@@ -106,12 +109,47 @@ Get-Content -LiteralPath .\results\inverse_parameters.csv
 
 先加载第 6 步的 upstream 本地权重，重新推理并核对 1,000 个测试得分。再用该正向网络合成 512 个样本，调用上游预训练、微调函数各 1 轮，最后用公开的大正向网络回代。只检查形状与有限性。该命令的结果不作为论文定量结论。见 [运行记录](../results/inverse_smoke.json)。
 
-如要继续完整的单次逆向训练，可在已经运行第 6 步后执行 `python train_inverse.py`。该模式把合成规模恢复为 100,000，按 85% 和 15% 划分，使用作者的两个预训练学习率阶段和三个微调阶段。合成和微调延续本项目保存的正向检查点，随机数状态与作者一次性运行整个 demo 可能不同。输出在 .models/inverse-500。此次没有执行这一长训练，也没有重复多次重采样、重新生成 TCAD 数据或复现实测部分。
-
-## 8. 离线验收
+正式训练只需第 6 步的 upstream 检查点。以下命令可顺序执行。为复现本次两次运行的 CPU 设置，在各进程启动前设置算子内线程数，运行后恢复原值。
 
 ```powershell
-& $py -m unittest -v test_reproduction
+$oldThreads = $env:TF_NUM_INTRAOP_THREADS
+try {
+    $env:TF_NUM_INTRAOP_THREADS = "6"
+    & $py train_inverse.py --direct
+    if ($LASTEXITCODE) { throw "Direct training failed" }
+    $env:TF_NUM_INTRAOP_THREADS = "10"
+    & $py train_inverse.py
+    if ($LASTEXITCODE) { throw "Augmented training failed" }
+} finally {
+    $env:TF_NUM_INTRAOP_THREADS = $oldThreads
+}
+& $py score_inverse.py
+& $py compare_inverse.py
 ```
 
-检查等权评分、正向分数、S3 排序与预印本数字、逆向汇总、数据审计、双实现差异和两次训练记录。离线测试基于仓库随附结果，不能代替从原始 CSV 运行第 2 至 7 步。
+- 两组都先验证划分 ID 和正向检查点。按作者示例构建两个逆向网络，均取第二个的初始权重。记录其权重数组和正向数组的 SHA-256，结束后核实正向参数没有变动。分阶段加载正向权重，随机状态与连续运行上游 demo 可能有差别。
+- [论文 Methods 第 16 页](https://arxiv.org/pdf/2507.05134v2#page=16)和 [config.json](https://github.com/RKABennett/deep-learning-for-transistor-parameter-extraction/blob/908a185c6dca960c1c7be411957a174d902a2193/config.json) 给出各阶段设置。使用 Adam，批量 256。每个学习率阶段重新初始化优化器，保留验证损失最好的权重。直接训练用 10 个阶段，初始学习率 0.001，每阶段乘 0.8，耐心值 40 轮。预训练用 2 个阶段，初始学习率 0.00025，乘 0.6，耐心值 5 轮。原代码只有提前停止，另按论文增加每个预训练阶段 50 轮上限。微调用 3 个阶段，初始学习率 0.00002，乘 0.9，耐心值 40 轮。
+- 预训练使用本地 500 组正向网络生成 100,000 组合成数据，前 85,000 组训练，后 15,000 组验证。微调和直接训练都用原始 425/75 划分。沿用上游的全数据归一化。作者对合成数据在栅压边界采用二阶单边差分，对原始曲线采用一阶单边差分。
+- 上游逆向损失为参数均方误差的平方根乘以曲线损失的平方根。曲线损失包含电流、一次差分、二次差分的均方误差。公开实现先将四通道顺序拼接为 128 项，再沿整行差分，所以有 3 个跨通道一阶差分和 6 个跨通道二阶差分。[补充公式 S3、S4](https://arxiv.org/pdf/2507.05134v2#page=26)写的是通道内差分。本次保留上游训练实现。最终评分仍逐通道计算。
+- 本地权重及日志位于 `.models/inverse-{direct,augmented}-500-19700101`。最终采用上游训练函数返回的权重，若某阶段没有改善则可回退。评分脚本以 NumPy 从权重重算两个终态的归一化预测，要求与 Keras 输出的最大绝对差不超过 0.00002。额外保存预训练结束、微调前的预测，以区分预训练与微调的表现。
+
+## 8. 从预测值复核评分
+
+若只希望核验本仓库保存的正向回代和物理量误差，可在下载数据后直接运行下面两条命令，只需 requirements.txt 中的基础依赖。
+
+```powershell
+& $py score_inverse.py --replay
+& $py compare_inverse.py
+```
+
+脚本读取 [inverse_500](../results/inverse_500) 各目录中的 estimates.csv。文件列名与物理参数一致，数值为网络的八个归一化输出。势垒列存的是对应的归一化 chi0 坐标，换算为 meV 后才取差值。回代评分始终使用公开的 25,000 组正向网络。test.csv 中四个通道列是各通道的 R²，error 列为物理单位下的参考值减预测值。数字复核容许 R² 相差 0.00001，误差列绝对容差为 1e−9。此流程不重跑训练，也不要求上传大模型文件。
+
+两套方案和中间阶段的数值对照见[逆向训练记录](inverse_500.md)，区间只反映测试器件抽样的不确定性。
+
+## 9. 离线验收
+
+```powershell
+& $py -m unittest discover -v
+```
+
+检查等权评分、S3 排序、S4 和 S5 误差、归一化、两种推理实现、训练记录、势垒扰动及配对对照。离线测试基于仓库随附结果，不能代替从原始 CSV 运行第 2 至 8 步。

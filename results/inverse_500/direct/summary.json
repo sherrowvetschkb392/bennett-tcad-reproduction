@@ -1,0 +1,49 @@
+{
+  "stage": "direct",
+  "current_r2": {
+    "median": 0.996363879709892,
+    "p05_linear": 0.9774758176827312,
+    "p05_author_index": 0.9774826949316783,
+    "n_below_0.95": 22
+  },
+  "derivative_r2_diagnostic": {
+    "median": 0.9642245129966773,
+    "p05_linear": 0.8363466043315101,
+    "p05_author_index": 0.8363693523867353,
+    "n_below_0.95": 351
+  },
+  "barrier_by_true_value": {
+    "cutoff_meV": 51.703999572,
+    "low": {
+      "n": 103,
+      "medae_meV": 109.11625475616802,
+      "median_r2": 0.9969929756154898
+    },
+    "rest": {
+      "n": 897,
+      "medae_meV": 27.721959796352166,
+      "median_r2": 0.9962220880045597
+    }
+  },
+  "barrier_with_5p01_eV_reference": {
+    "cutoff_meV": 51.703999572,
+    "low": {
+      "n": 85,
+      "medae_meV": 117.02119075656265,
+      "median_r2": 0.9971733158727063
+    },
+    "rest": {
+      "n": 915,
+      "medae_meV": 28.367996162103736,
+      "median_r2": 0.9962547791709591
+    }
+  },
+  "forward_evaluator": "NN_forward_well_trained.keras",
+  "new_sentaurus_runs": 0,
+  "s4_matches_of_16": 0,
+  "s5_opposite_signs": 681,
+  "s5_count": 1000,
+  "s5_reported_percent": 77,
+  "s5_pearson_diagnostic": -0.42230354581335433,
+  "test_rows_sha256": "6f6281245a6ec8439e6ebf4f0503b662d02cf3c3bdcee5d45ddf8fe161417a3b"
+}
