@@ -1,0 +1,23 @@
+{
+  "reference_width": 2048,
+  "candidate_width": 176,
+  "stage": "augmented",
+  "max_r2_p05_drop": 0.005,
+  "max_relative_medae_increase": 0.1,
+  "criteria": {
+    "current_r2": true,
+    "abs_error_mobility": false,
+    "abs_error_schottky_barrier": false,
+    "abs_error_effective_dos": false,
+    "abs_error_donor_peak": true,
+    "abs_error_donor_mid": true,
+    "abs_error_donor_width": true,
+    "abs_error_acceptor_tail_peak": true,
+    "abs_error_acceptor_tail_width": true
+  },
+  "candidate": false,
+  "diagnostic_only": {
+    "n_current_improved": 416,
+    "n_current_improved_barrier_worse": 247
+  }
+}

@@ -6,6 +6,24 @@ Bennett 等，[Deep Learning to Automate Parameter Extraction and Model Fitting 
 
 [逐步运行与核验](docs/protocol.md) · [500 组逆向训练对照](docs/inverse_500.md) · [公开权重复测](docs/inverse.md) · [势垒替换实验](docs/barrier.md) · [局部灵敏度](docs/sensitivity.md)
 
+## 宽度实验与可运行模型
+
+我们将逆向网络的两层隐藏层从 2,048 缩到 176，训练参数量从 5,005,448 降到 100,808。预训练加微调后，回代 R² 第 5 百分位为 0.98215，原网络为 0.98415。但迁移率、势垒和有效态密度的绝对误差中位数分别上升了 13.2%、17.0% 和 12.4%，超过预先约定的 10% 增幅上限。保留原模型作为基准，小模型用于研究推理成本和参数误差。
+
+[实验计划](docs/width_plan.md) · [全部指标与训练步骤](docs/width.md) · [单线程计时](docs/width_bench.md) · [验证损失核对](docs/width_validation.md) · [使用自己的两条扫描曲线](docs/compact.md)
+
+仓库中有一份已完成微调的[八输出权重](models/ws2_w176.npz)，约 284 KiB。用仓库根目录的 Python 3.10 环境执行以下命令即可尝试作者的第一个测试器件，无需 TensorFlow。
+
+```powershell
+py -3.10 -m venv .venv
+$py = ".\.venv\Scripts\python.exe"
+& $py -m pip install -r requirements.txt
+& $py fetch.py
+& $py compact.py --device TEST_25000
+```
+
+该示例针对论文中的 WS₂ 结构和偏压条件。预处理和模型输出均按作者代码定义。未在实测器件上验证。
+
 ## 500 组逆向实验
 
 | 指标 | 直接训练 | 预训练完成、微调前 | 预训练后微调 |
@@ -88,4 +106,4 @@ $py = ".\.venv\Scripts\python.exe"
 
 ## 数据与许可
 
-原始数据、Keras 权重和训练函数以固定版本从作者仓库获取。引用和改写上游代码的许可见 [LICENSE.upstream](LICENSE.upstream)。仓库只跟踪文本代码、环境版本、方法和数值结果。原始 ZIP、训练检查点和中间张量保留在本地。
+原始数据、Keras 权重和训练函数以固定版本从作者仓库获取。引用和改写上游代码的许可见 [LICENSE.upstream](LICENSE.upstream)。仓库包含代码、环境版本、方法、数值记录及本项目训练的八输出推理权重。原始 ZIP、训练检查点和中间张量保留在本地。

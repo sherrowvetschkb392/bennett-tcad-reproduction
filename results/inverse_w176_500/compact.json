@@ -1,0 +1,9 @@
+{
+  "sha256": "48edc48a86917743345c1a11f3abfbb007a4cbc998d2f0984b89ee530dc52132",
+  "size_bytes": 290877,
+  "n_parameters": 78152,
+  "n_test": 1000,
+  "max_abs_batch_vs_keras": 5.7220458984375e-06,
+  "max_abs_single_vs_keras": 3.378838300704956e-06,
+  "outside_global_feature_bounds": 0
+}

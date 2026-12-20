@@ -1,0 +1,50 @@
+{
+  "stage": "augmented",
+  "current_r2": {
+    "median": 0.9971780383069258,
+    "p05_linear": 0.9821510738465464,
+    "p05_author_index": 0.9821810757913614,
+    "n_below_0.95": 8
+  },
+  "derivative_r2_diagnostic": {
+    "median": 0.9784651281892405,
+    "p05_linear": 0.9024148907090026,
+    "p05_author_index": 0.9024461744503978,
+    "n_below_0.95": 174
+  },
+  "barrier_by_true_value": {
+    "cutoff_meV": 51.703999572,
+    "low": {
+      "n": 103,
+      "medae_meV": 95.41282121497989,
+      "median_r2": 0.9978991388786568
+    },
+    "rest": {
+      "n": 897,
+      "medae_meV": 16.47253473085766,
+      "median_r2": 0.9970888540417226
+    }
+  },
+  "barrier_with_5p01_eV_reference": {
+    "cutoff_meV": 51.703999572,
+    "low": {
+      "n": 85,
+      "medae_meV": 98.39656951209145,
+      "median_r2": 0.9981125318880142
+    },
+    "rest": {
+      "n": 915,
+      "medae_meV": 16.71111296136951,
+      "median_r2": 0.9970888540417226
+    }
+  },
+  "forward_evaluator": "NN_forward_well_trained.keras",
+  "new_sentaurus_runs": 0,
+  "pretraining_sha256": "57519597b44ca3ef3616985f6b9d3f65b72cdfaa867e94475dac54d7fa0bb712",
+  "s4_matches_of_16": 0,
+  "s5_opposite_signs": 784,
+  "s5_count": 1000,
+  "s5_reported_percent": 77,
+  "s5_pearson_diagnostic": -0.6362661537055857,
+  "test_rows_sha256": "b5d1460cc734564d5730f36099c580fdd44c45ed2bae7673f581b65264338bf1"
+}

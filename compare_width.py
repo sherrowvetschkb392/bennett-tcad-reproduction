@@ -136,6 +136,9 @@ def main():
     criteria = {r["metric"]: r["passes"] for r in rows if r["passes"] != ""}
     if len(criteria) != 9:
         raise ValueError("Expected a P5 criterion and eight parameter checks")
+    wide, narrow = [read_run("augmented", root) for root in (DEST, NARROW)]
+    improved = narrow["current_r2"] > wide["current_r2"]
+    worse = abs(narrow["error_schottky_barrier"]) > abs(wide["error_schottky_barrier"])
     result = {
         "reference_width": 2048,
         "candidate_width": 176,
@@ -144,6 +147,10 @@ def main():
         "max_relative_medae_increase": MAX_ERROR_GROWTH,
         "criteria": criteria,
         "candidate": all(criteria.values()),
+        "diagnostic_only": {
+            "n_current_improved": int(improved.sum()),
+            "n_current_improved_barrier_worse": int((improved & worse).sum()),
+        },
     }
     output = json.dumps(result, indent=2, allow_nan=False) + "\n"
     (NARROW / "decision.json").write_text(output, encoding="utf8")

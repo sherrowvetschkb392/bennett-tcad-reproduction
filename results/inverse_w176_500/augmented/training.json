@@ -1,0 +1,48 @@
+{
+  "smoke_test_only": false,
+  "synthetic_count": 100000,
+  "epochs": {
+    "pretraining": [
+      50,
+      50
+    ],
+    "finetuning": [
+      64,
+      40,
+      40
+    ]
+  },
+  "forward_checkpoint_verified": true,
+  "finite_roundtrips": 1000,
+  "variant": "augmented",
+  "seed": 19700101,
+  "forward_tag": "upstream-500-19700101",
+  "initial_inverse_sha256": "b50132452137086a3e7006757a7192a148a0f0a06d43680b50c154e746e20017",
+  "fixed_forward_sha256": "9700844976fafac52046cf26767bb5e296e67088ba14d00193c09d9dc4d0756f",
+  "tensorflow": "2.17.1",
+  "keras": "3.6.0",
+  "numpy": "1.26.4",
+  "settings": {
+    "pretraining": {
+      "lr0_inverse_pre": 0.00025,
+      "ar_inverse_pre": 0.6,
+      "N_anneals_inverse_pre": 2,
+      "patience_inverse_pre": 5,
+      "bs_inverse_pre": 256
+    },
+    "finetuning": {
+      "lr0_inverse_ft": 2e-05,
+      "ar_inverse_ft": 0.9,
+      "N_anneals_inverse_ft": 3,
+      "patience_inverse_ft": 40,
+      "bs_inverse_ft": 256
+    }
+  },
+  "median": 0.9971780383069258,
+  "p05": 0.9821510738465464,
+  "hidden_width": 176,
+  "parameters": 100808,
+  "synthetic_parameters_sha256": "7ffab60684297f2e49994d3e4507f9e7f11496f55d57eb3d16a05f03822e16da",
+  "intraop_threads": 10,
+  "max_abs_keras_numpy": 5.692243576049805e-06
+}

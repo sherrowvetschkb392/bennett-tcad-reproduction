@@ -9,6 +9,7 @@ __pycache__/
 *.keras
 *.npy
 *.npz
+!models/ws2_w176.npz
 *.log
 .pytest_cache/
 .ruff_cache/
