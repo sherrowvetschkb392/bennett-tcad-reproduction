@@ -104,6 +104,10 @@ class ReproductionTests(unittest.TestCase):
         )
 
     def test_training_records(self):
+        smoke = metadata("inverse_smoke.json")
+        self.assertTrue(smoke["smoke_test_only"])
+        self.assertTrue(smoke["forward_checkpoint_verified"])
+        self.assertEqual(smoke["finite_roundtrips"], 1000)
         for scaling in ("upstream", "train"):
             folder = Path(f"{scaling}-500-19700101")
             report = metadata(folder / "metrics.json")

@@ -7,8 +7,10 @@ Only numeric arrays and architecture metadata are read from Keras archives.
 import csv
 import io
 import json
+import os
 from zipfile import ZipFile
 
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "3")
 import h5py
 import numpy as np
 

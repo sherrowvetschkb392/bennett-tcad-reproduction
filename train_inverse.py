@@ -132,6 +132,10 @@ def run(te, cfg, smoke):
     (work / "report.json").write_text(
         json.dumps(report, indent=2) + "\n", encoding="utf8"
     )
+    if smoke:
+        (OUT / "inverse_smoke.json").write_text(
+            json.dumps(report, indent=2) + "\n", encoding="utf8"
+        )
     print(report)
 
 

@@ -18,7 +18,7 @@ $py = ".\.venv\Scripts\python.exe"
 
 本次运行使用 Windows、CPU、Python 3.10、TensorFlow 2.17.1、Keras 3.6.0、NumPy 1.26.4、SciPy 1.11.4、h5py 3.13.0。依赖检查通过。训练打开确定性运算，默认算子内 8 线程、算子间 2 线程。不同 CPU 指令、设备与库版本仍可能改变浮点数及早停时刻。
 
-非 Windows 环境可按 requirements-tf.txt 安装主要依赖。仅运行纯 NumPy 评分时用 requirements.txt。第一次运行会写入 results，建议在独立克隆中运行，便于用 git diff 与本次记录比较。
+非 Windows 环境可按 requirements-tf.txt 安装主要依赖。仅运行纯 NumPy 评分时用 requirements.txt。正、逆向 NumPy 重算默认在导入依赖前将 OpenBLAS 线程数设为 3，已有的环境变量优先。第一次运行会写入 results，建议在独立克隆中运行，便于用 git diff 与本次记录比较。
 
 ## 2. 下载并验证上游输入
 
