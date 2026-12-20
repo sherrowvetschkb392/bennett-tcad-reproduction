@@ -1,0 +1,36 @@
+{
+  "source_commit": "908a185c6dca960c1c7be411957a174d902a2193",
+  "inverse_checkpoint": "NN_inverse.keras",
+  "forward_checkpoint": "NN_forward_well_trained.keras",
+  "new_sentaurus_runs": 0,
+  "test_count": 1000,
+  "TEST_25000": {
+    "reference_meV": 35.02265691429966,
+    "predicted_meV": 86.61794136070239,
+    "r2_reference": 0.9999691254320666,
+    "r2_barrier_only": 0.9982374372215217,
+    "r2_predicted": 0.9994768100252769,
+    "r2_restored": 0.999139250371854,
+    "delta_r2_restore": -0.00033755965342285865,
+    "reference_mismatch": 0.005556488813390433,
+    "change_on_reference": 0.040763851501278,
+    "change_on_prediction": 0.04165838786795875
+  },
+  "median": {
+    "reference_meV": 247.22235905679918,
+    "predicted_meV": 222.5126070370452,
+    "r2_reference": 0.9999704753370443,
+    "r2_barrier_only": 0.9964969356696667,
+    "r2_predicted": 0.9962121547538637,
+    "r2_restored": 0.9928626966877427,
+    "delta_r2_restore": -0.002384421370003331,
+    "reference_mismatch": 0.005433660150727411,
+    "change_on_reference": 0.05786404404390213,
+    "change_on_prediction": 0.058326584470514885
+  },
+  "n_restore_improves_r2": 226,
+  "n_restore_worsens_r2": 774,
+  "n_restore_gain_above_0.001": 116,
+  "n_restore_drop_above_0.001": 616,
+  "n_reference_change_below_mismatch": 66
+}

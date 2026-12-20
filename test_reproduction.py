@@ -84,6 +84,30 @@ class ReproductionTests(unittest.TestCase):
                 np.median(np.abs(errors)), float(par["median_absolute_error"])
             )
 
+    def test_released_parameter_statistics(self):
+        rows = read("inverse_scores.csv")
+        stats = metadata("s4_s5_released.json")
+        s4 = read("s4_released.csv")
+        self.assertEqual(len(s4), 8)
+        self.assertEqual(stats["s4_matches_of_16"], 16)
+        for v in s4:
+            errors = np.array([float(r["error_" + v["parameter"]]) for r in rows])
+            for metric, actual in [
+                ("medae", np.median(np.abs(errors))),
+                ("std", np.std(errors)),
+            ]:
+                self.assertAlmostEqual(actual, float(v["observed_" + metric]))
+                self.assertEqual(round(float(actual), 3), float(v["paper_" + metric]))
+        a, b = np.array(
+            [
+                [float(r["error_acceptor_tail_" + k]) for r in rows]
+                for k in ("peak", "width")
+            ]
+        )
+        self.assertEqual((a * b < 0).sum(), stats["s5_opposite_signs"])
+        self.assertEqual(round(100 * stats["s5_opposite_signs"] / len(rows)), 77)
+        self.assertAlmostEqual(np.corrcoef(a, b)[0, 1], stats["s5_pearson_diagnostic"])
+
     def test_audit(self):
         audit = metadata("audit.json")
         self.assertEqual(audit["distinct_parameters"], 26000)

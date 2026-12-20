@@ -1,0 +1,8 @@
+{
+  "s4_matches_of_16": 16,
+  "s5_opposite_signs": 772,
+  "s5_count": 1000,
+  "s5_reported_percent": 77,
+  "s5_pearson_diagnostic": -0.6916930679857118,
+  "source": "NN_inverse.keras"
+}

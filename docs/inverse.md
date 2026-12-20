@@ -4,7 +4,7 @@
 
 给定一个器件的两条转移曲线，网络能否反推出生成它们的物理参数？把反推的参数送回正向代理模型之后，电流曲线能否恢复？这两个问题需要分开评价。同样的曲线可能对应不同的参数组合，电流拟合优度不能替代参数误差。
 
-本实验对应[论文图 4 和补充图 S4 的评价流程](https://arxiv.org/pdf/2507.05134v2#page=11)。[作者权重说明](https://github.com/RKABennett/deep-learning-for-transistor-parameter-extraction/blob/908a185c6dca960c1c7be411957a174d902a2193/models/README.md)把公开逆向权重标为以 1,000 组数据训练，图 4C–H 和补充图 S4 对应 500 组条件。没有证据确认公开权重就是论文作图时的权重，本页仅报告公开权重的复测。
+本实验对应[论文图 4 和补充图 S4 的评价流程](https://arxiv.org/pdf/2507.05134v2#page=11)。[作者权重说明](https://github.com/RKABennett/deep-learning-for-transistor-parameter-extraction/blob/908a185c6dca960c1c7be411957a174d902a2193/models/README.md)把公开逆向权重标为以 1,000 组数据训练，图 4C–H 和补充图 S4 对应 500 组条件。复测统计量吻合，权重的训练样本量仍有待确认。
 
 ## 运行
 
@@ -13,6 +13,7 @@
 ```shell
 python fetch.py
 python inverse.py
+python paper_checks.py
 ```
 
 | 环节 | 具体操作 | 可检查的量 |
@@ -41,6 +42,14 @@ python inverse.py
 | 受主带尾能量宽度 | meV | 41.6566 | 47.5700 |
 
 源字段依次为 mobility、chi0、DOSpeak、DonorConc、DonorEmid、DonorEsig、bandtailconc、bandtailwidth。换算见 [inverse.py 的 PARAMETERS](../inverse.py)。其中势垒高度为 5000 − 1000 × chi0，单位 meV。不同单位之间不能直接用绝对误差值比较难度。
+
+## 直接核对补充图 S4、S5
+
+[补充图 S4](https://arxiv.org/pdf/2507.05134v2#page=31) 中的散点只展示 250 颗器件，误差统计用全部 1,000 颗。[核对脚本](../paper_checks.py)从逐器件误差重算每一列绝对误差的中位数和有符号误差的总体标准差。按图中显示的三位小数核对，[16 项全部一致](../results/s4_released.csv)。以势垒高度为例，两者分别为 18.396 和 47.144 meV。该结果强烈支持公开权重与图中数据有关，但汇总数值无法单独证明权重来源或训练划分。
+
+[补充材料第 32 页和图 S5](https://arxiv.org/pdf/2507.05134v2#page=32) 讨论受主带尾峰值密度与能量宽度的误差补偿。按同一器件两项误差的乘积小于零计数，我们得到 [772/1,000](../results/s4_s5_released.json)，按整百分数取整与原文 77% 一致。误差的 Pearson 相关系数为 −0.692。这项关联不提供某个参数导致另一个参数提取错误的因果证据。
+
+另见我们在同一批器件上做的[势垒替换实验](barrier.md)。它直接比较固定七项参数、仅替换第八项时，代理输出的变化。
 
 ## 回代结果
 
