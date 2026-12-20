@@ -11,8 +11,8 @@ from score_inverse import DEST, IDS
 from sensitivity import THRESHOLD
 
 
-def read_run(name):
-    folder = DEST / name
+def read_run(name, dest=DEST):
+    folder = dest / name
     report = json.loads((folder / "summary.json").read_text(encoding="utf8"))
     digest = hashlib.sha256((folder / "test.csv").read_text(encoding="utf8").encode())
     if report["test_rows_sha256"] != digest.hexdigest() or report["stage"] != name:
@@ -29,9 +29,9 @@ def read_run(name):
     return values
 
 
-def check_design():
+def check_design(dest=DEST):
     runs = [
-        json.loads((DEST / s / "training.json").read_text(encoding="utf8"))
+        json.loads((dest / s / "training.json").read_text(encoding="utf8"))
         for s in ("direct", "augmented")
     ]
     for key in (
@@ -53,7 +53,7 @@ def check_design():
     if max(runs[1]["epochs"]["pretraining"]) > 50:
         raise ValueError("Pretraining exceeds the paper's 50-epoch cap")
     snapshots = [
-        json.loads((DEST / name / "summary.json").read_text(encoding="utf8"))
+        json.loads((dest / name / "summary.json").read_text(encoding="utf8"))
         for name in ("synthetic", "augmented")
     ]
     if snapshots[0]["pretraining_sha256"] != snapshots[1]["pretraining_sha256"]:

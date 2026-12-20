@@ -27,7 +27,7 @@ def fingerprint(model):
     return digest.hexdigest()
 
 
-def run(te, cfg, smoke, direct=False):
+def run(te, cfg, smoke, direct=False, width=2048):
     import tensorflow as tf
     import transistor_extract.utils_training as training
 
@@ -40,6 +40,8 @@ def run(te, cfg, smoke, direct=False):
         raise FileNotFoundError("Run python train_forward.py first.")
     variant = "direct" if direct else "augmented"
     label = "inverse-smoke" if smoke else f"inverse-{variant}-500-{seed}"
+    if width != 2048:
+        label = f"inverse-w{width}-{variant}-500-{seed}"
     work = BASE / ".models" / label
     work.mkdir(parents=True, exist_ok=True)
     with ZipFile(ARCHIVE) as z:
@@ -59,6 +61,8 @@ def run(te, cfg, smoke, direct=False):
     # Match the demo's order of model construction before pretraining.
     te.build_model_inverse(32, 2, 4, 8)
     inv = te.build_model_inverse(32, 2, 4, 8)
+    if inv.count_params() != width**2 + 396 * width + 136:
+        raise ValueError("Unexpected inverse parameter count")
     initial = fingerprint(inv)
     fixed = fingerprint(fwd)
     # Verify the local forward checkpoint against its recorded held-out scores.
@@ -76,6 +80,10 @@ def run(te, cfg, smoke, direct=False):
         sx, sy = te.augment_data(
             fwd, n, 8, np.array([xl, xh]), np.array([pl, ph]), V, save=False
         )
+        # The upstream sampler follows the shuffled development pool.
+        rng = np.random.RandomState(seed)
+        rng.permutation(25000)
+        np.testing.assert_array_equal(sy, rng.uniform(-1, 1, (n, 8)))
         phases.append(("pretraining", "_pre", sx, sy, int(0.85 * n)))
         phases.append(("finetuning", "_ft", xs[order], ps[order], 425))
     else:
@@ -164,6 +172,15 @@ def run(te, cfg, smoke, direct=False):
             settings={phase: cfg["inverse_" + phase] for phase in history},
         )
         report.update(median=float(np.median(r2)), p05=float(np.quantile(r2, 0.05)))
+        if width != 2048:
+            report.update(
+                hidden_width=width,
+                parameters=inv.count_params(),
+                synthetic_parameters_sha256=hashlib.sha256(sy.tobytes()).hexdigest()
+                if n
+                else None,
+                intraop_threads=int(os.environ["TF_NUM_INTRAOP_THREADS"]),
+            )
         np.savetxt(work / "scores.csv", r2, header="current_r2", comments="")
         np.save(work / "estimates.npy", estimates)
         inv.save_weights(work / "final.weights.h5")
@@ -186,6 +203,14 @@ if __name__ == "__main__":
         action="store_true",
         help="Use inverse_training without synthetic pretraining",
     )
+    parser.add_argument("--width", type=int, choices=[176, 2048], default=2048)
     options = parser.parse_args()
+    if options.smoke and options.width != 2048:
+        parser.error("The smoke-test record is reserved for the original model")
     with TemporaryDirectory() as temp:
-        run(*load_upstream(Path(temp)), options.smoke, options.direct)
+        run(
+            *load_upstream(Path(temp), inverse_width=options.width),
+            options.smoke,
+            options.direct,
+            options.width,
+        )

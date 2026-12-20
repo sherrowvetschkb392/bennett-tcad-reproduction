@@ -18,6 +18,7 @@ from paper_checks import parameter_check
 from sensitivity import THRESHOLD
 
 DEST = ref.OUT / "inverse_500"
+NARROW = ref.OUT / "inverse_w176_500"
 IDS = [f"TEST_{i}" for i in range(25000, 26000)]
 NAMES = [row[1] for row in inv.PARAMETERS]
 RUNS = {"direct": "direct", "synthetic": "augmented", "augmented": "augmented"}
@@ -86,15 +87,20 @@ def groups(barrier, err, current):
     return report
 
 
-def run(name, data, replay):
-    folder = DEST / name
-    work = ref.BASE / ".models" / f"inverse-{RUNS[name]}-500-19700101"
+def run(name, data, replay, width=2048):
+    if width not in (176, 2048):
+        raise ValueError("Unsupported inverse width")
+    folder = (DEST if width == 2048 else NARROW) / name
+    prefix = "inverse" if width == 2048 else "inverse-w176"
+    work = ref.BASE / ".models" / f"{prefix}-{RUNS[name]}-500-19700101"
     if replay:
         estimates = read_predictions(folder)
     else:
         report = json.loads((work / "report.json").read_text(encoding="utf8"))
         if report["smoke_test_only"] or report["variant"] != RUNS[name]:
             raise ValueError("Wrong training mode")
+        if report.get("hidden_width", 2048) != width:
+            raise ValueError("Unexpected inverse width")
         ckpt = "pretraining" if name == "synthetic" else "final"
         independent = from_checkpoint(work / (ckpt + ".weights.h5"), data[2])
         estimates = independent
@@ -169,6 +175,7 @@ def run(name, data, replay):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--width", type=int, choices=(176, 2048), default=2048)
     parser.add_argument("--stage", choices=[*RUNS, "all"], default="all")
     parser.add_argument(
         "--replay",
@@ -178,4 +185,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
     data = load_reference()
     for stage in RUNS if args.stage == "all" else [args.stage]:
-        run(stage, data, args.replay)
+        run(stage, data, args.replay, args.width)

@@ -19,7 +19,7 @@ import numpy as np
 from recheck import ARCHIVE, BASE, OUT, TEST_N, check_archive, read_dataset, score
 
 
-def load_upstream(folder):
+def load_upstream(folder, *, inverse_width=2048):
     """Use only the pinned upstream package and configuration, not its CLI."""
     check_archive()
     with ZipFile(ARCHIVE) as z:
@@ -34,7 +34,15 @@ def load_upstream(folder):
         ):
             dest = folder / name
             dest.parent.mkdir(exist_ok=True, parents=True)
-            dest.write_bytes(z.read(root + name))
+            source = z.read(root + name)
+            if name.endswith("/models.py") and inverse_width != 2048:
+                # Width experiment only. Leave the archive and the entire
+                # forward, augmentation and training code untouched.
+                original = b"Dense(2048, activation='relu')"
+                if inverse_width != 176 or source.count(original) != 2:
+                    raise ValueError("Unexpected width or upstream architecture")
+                source = source.replace(original, b"Dense(176, activation='relu')")
+            dest.write_bytes(source)
     sys.path.insert(0, str(folder / "src"))
     import transistor_extract as te
 
