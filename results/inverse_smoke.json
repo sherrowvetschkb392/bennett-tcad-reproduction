@@ -1,0 +1,14 @@
+{
+  "smoke_test_only": true,
+  "synthetic_count": 512,
+  "epochs": {
+    "pretraining": [
+      1
+    ],
+    "finetuning": [
+      1
+    ]
+  },
+  "forward_checkpoint_verified": true,
+  "finite_roundtrips": 1000
+}

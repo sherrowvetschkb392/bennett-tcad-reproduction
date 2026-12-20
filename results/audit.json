@@ -1,0 +1,62 @@
+{
+  "models": {
+    "NN_forward": {
+      "keras_version": "3.6.0",
+      "date_saved": "2025-08-13@20:24:54",
+      "sha256": "34033ff333c80848fa686de1321af9d0f9d00166a63d292cda2f2e78da826795"
+    },
+    "NN_forward_well_trained": {
+      "keras_version": "3.6.0",
+      "date_saved": "2025-05-28@17:46:54",
+      "sha256": "dc18dfa32f44cfe850dec15b3e70347dc74b8e5a8d6fd0360deba300d23abd0e"
+    },
+    "NN_inverse": {
+      "keras_version": "3.6.0",
+      "date_saved": "2025-08-13@20:26:50",
+      "sha256": "c84b774c1df92e756cc18e63b2a7a59cbb5a823b324772a3197ee463f8bb16cf"
+    }
+  },
+  "distinct_parameters": 26000,
+  "rows": 26000,
+  "test_set_extrema": {
+    "DOSpeak_min": {
+      "device": "TEST_25064",
+      "all": 3.2939541251918894e+18,
+      "without_test": 5.003676446673033e+18
+    },
+    "DonorEmid_max": {
+      "device": "TEST_25543",
+      "all": 0.19999981013428583,
+      "without_test": 0.1999959216825802
+    }
+  },
+  "score_variants": {
+    "as_released": {
+      "minimum": 0.9969627023160559,
+      "at_indices_5_10_25": [
+        0.998508365678541,
+        0.998989589246841,
+        0.9994465894484328
+      ],
+      "median": 0.9999704753370443
+    },
+    "recompute_both_logs": {
+      "minimum": 0.8963394378070044,
+      "at_indices_5_10_25": [
+        0.9240028592680027,
+        0.9306387584586753,
+        0.94025784599158
+      ],
+      "median": 0.9819132334281571
+    },
+    "recompute_predicted_log": {
+      "minimum": 0.8954662006668341,
+      "at_indices_5_10_25": [
+        0.9144582294827012,
+        0.9209360144699485,
+        0.9369678532528674
+      ],
+      "median": 0.9814035183245862
+    }
+  }
+}

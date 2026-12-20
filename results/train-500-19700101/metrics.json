@@ -1,0 +1,33 @@
+{
+  "seed": 19700101,
+  "scaling": "train",
+  "train": 425,
+  "dev": 75,
+  "test": 1000,
+  "tensorflow": "2.17.1",
+  "keras": "3.6.0",
+  "numpy": "1.26.4",
+  "optimizer_settings": {
+    "lr0_forward": 0.001,
+    "ar_forward": 0.35,
+    "N_anneals_forward": 4,
+    "patience_forward": 50,
+    "bs_forward": 128
+  },
+  "epochs": [
+    696,
+    352,
+    398,
+    50
+  ],
+  "best_val_by_cycle": [
+    0.00171862100251019,
+    0.0013573789037764072,
+    0.0011707372032105923,
+    0.0011715830769389868
+  ],
+  "median": 0.9953134423128009,
+  "p05": 0.957630526212358,
+  "rank_51": 0.9577046006734542,
+  "failed_at_095": 44
+}
