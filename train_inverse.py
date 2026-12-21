@@ -27,7 +27,7 @@ def fingerprint(model):
     return digest.hexdigest()
 
 
-def run(te, cfg, smoke, direct=False, width=2048):
+def run(te, cfg, smoke, direct=False, width=2048, extend=False, control=False):
     import tensorflow as tf
     import transistor_extract.utils_training as training
 
@@ -42,6 +42,11 @@ def run(te, cfg, smoke, direct=False, width=2048):
     label = "inverse-smoke" if smoke else f"inverse-{variant}-500-{seed}"
     if width != 2048:
         label = f"inverse-w{width}-{variant}-500-{seed}"
+    if extend or control:
+        if width != 176 or direct or smoke:
+            raise ValueError("Continuation only applies to the narrow pretrained model")
+        extension_tag = "control" if control else "extended"
+        label = f"inverse-w176-{extension_tag}-500-{seed}"
     work = BASE / ".models" / label
     work.mkdir(parents=True, exist_ok=True)
     with ZipFile(ARCHIVE) as z:
@@ -123,6 +128,28 @@ def run(te, cfg, smoke, direct=False, width=2048):
         history[phase] = []
         conf = cfg["inverse_" + phase]
         labels = te.concat_X_and_Y(data, target)
+        if (extend or control) and phase == "pretraining":
+            from continue_pretraining import resume
+
+            extension = resume(
+                inv,
+                fwd,
+                work,
+                data,
+                labels,
+                cut,
+                conf,
+                Trace,
+                {
+                    "initial_inverse_sha256": initial,
+                    "fixed_forward_sha256": fixed,
+                    "synthetic_parameters_sha256": hashlib.sha256(
+                        sy.tobytes()
+                    ).hexdigest(),
+                },
+                control=control,
+            )
+            continue
         inv, _ = te.train_inverse_NN(
             str(work),
             data[:cut],
@@ -159,6 +186,9 @@ def run(te, cfg, smoke, direct=False, width=2048):
     }
     if not smoke:
         import keras
+
+        if extend or control:
+            report["continuation"] = extension
 
         report.update(
             variant=variant,
@@ -199,6 +229,14 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--smoke", action="store_true")
     mode.add_argument(
+        "--restart-control",
+        action="store_true",
+        help="Restore the epoch-100 checkpoint and repeat fine-tuning without additional updates",
+    )
+    mode.add_argument(
+        "--extend", action="store_true", help="Continue the 176-unit run from epoch 100"
+    )
+    mode.add_argument(
         "--direct",
         action="store_true",
         help="Use inverse_training without synthetic pretraining",
@@ -213,4 +251,6 @@ if __name__ == "__main__":
             options.smoke,
             options.direct,
             options.width,
+            options.extend,
+            options.restart_control,
         )

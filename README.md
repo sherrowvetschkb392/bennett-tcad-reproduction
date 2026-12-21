@@ -12,6 +12,8 @@ Bennett 等，[Deep Learning to Automate Parameter Extraction and Model Fitting 
 
 [实验计划](docs/width_plan.md) · [全部指标与训练步骤](docs/width.md) · [单线程计时](docs/width_bench.md) · [验证损失核对](docs/width_validation.md) · [使用自己的两条扫描曲线](docs/compact.md)
 
+[第 100 轮后的续训对照](docs/extension.md)中，接下来 5 轮的合成验证损失均未改善，模型按原早停规则保留了第 100 轮。重启后直接微调的对照路径重现全部 144 行微调日志和 8,000 项测试预测。
+
 仓库中有一份已完成微调的[八输出权重](models/ws2_w176.npz)，约 284 KiB。用仓库根目录的 Python 3.10 环境执行以下命令即可尝试作者的第一个测试器件，无需 TensorFlow。
 
 ```powershell

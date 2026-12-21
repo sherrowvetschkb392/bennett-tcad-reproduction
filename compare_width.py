@@ -59,8 +59,8 @@ def reference_barriers():
     return np.array([float(r["reference_meV"]) for r in rows])
 
 
-def summarize(stage, masks):
-    a, b = read_run(stage), read_run(stage, NARROW)
+def summarize(stage, masks, reference=DEST, candidate=NARROW):
+    a, b = read_run(stage, reference), read_run(stage, candidate)
     for group, mask in masks.items():
         n = int(mask.sum())
         indices = np.random.default_rng(SEED).integers(0, n, (2000, n))

@@ -1,0 +1,16 @@
+{
+  "post_hoc": true,
+  "selected_total_epochs": 100,
+  "same_screen_vs_w2048": {
+    "current_r2": true,
+    "abs_error_mobility": false,
+    "abs_error_schottky_barrier": false,
+    "abs_error_effective_dos": false,
+    "abs_error_donor_peak": true,
+    "abs_error_donor_mid": true,
+    "abs_error_donor_width": true,
+    "abs_error_acceptor_tail_peak": true,
+    "abs_error_acceptor_tail_width": true
+  },
+  "passes_all": false
+}

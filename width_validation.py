@@ -84,11 +84,15 @@ def aggregate(p, c, batch):
     return float(total / len(p))
 
 
-def audit(width, data, forward, digest):
+def audit(width, data, forward, digest, *, run=None):
     x, y = data
     prefix = "" if width == 2048 else f"w{width}-"
     for stage, (variant, checkpoint, phase) in STAGES.items():
+        if run and variant == "direct":
+            continue
         folder = ref.BASE / ".models" / f"inverse-{prefix}{variant}-500-19700101"
+        if run:
+            folder = run
         report = json.loads((folder / "report.json").read_text(encoding="utf8"))
         if (
             report["fixed_forward_sha256"] != digest

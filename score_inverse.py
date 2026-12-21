@@ -19,6 +19,7 @@ from sensitivity import THRESHOLD
 
 DEST = ref.OUT / "inverse_500"
 NARROW = ref.OUT / "inverse_w176_500"
+EXTENDED = ref.OUT / "inverse_w176_extended"
 IDS = [f"TEST_{i}" for i in range(25000, 26000)]
 NAMES = [row[1] for row in inv.PARAMETERS]
 RUNS = {"direct": "direct", "synthetic": "augmented", "augmented": "augmented"}
@@ -87,12 +88,17 @@ def groups(barrier, err, current):
     return report
 
 
-def run(name, data, replay, width=2048):
+def run(name, data, replay, width=2048, extended=False):
     if width not in (176, 2048):
         raise ValueError("Unsupported inverse width")
     folder = (DEST if width == 2048 else NARROW) / name
     prefix = "inverse" if width == 2048 else "inverse-w176"
     work = ref.BASE / ".models" / f"{prefix}-{RUNS[name]}-500-19700101"
+    if extended:
+        if width != 176 or name == "direct":
+            raise ValueError("Only the narrow pretraining run has a continuation")
+        folder = EXTENDED / name
+        work = ref.BASE / ".models" / "inverse-w176-extended-500-19700101"
     if replay:
         estimates = read_predictions(folder)
     else:
@@ -101,6 +107,8 @@ def run(name, data, replay, width=2048):
             raise ValueError("Wrong training mode")
         if report.get("hidden_width", 2048) != width:
             raise ValueError("Unexpected inverse width")
+        if ("continuation" in report) != extended:
+            raise ValueError("Wrong training budget")
         ckpt = "pretraining" if name == "synthetic" else "final"
         independent = from_checkpoint(work / (ckpt + ".weights.h5"), data[2])
         estimates = independent
@@ -176,6 +184,7 @@ def run(name, data, replay, width=2048):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--width", type=int, choices=(176, 2048), default=2048)
+    parser.add_argument("--extended", action="store_true")
     parser.add_argument("--stage", choices=[*RUNS, "all"], default="all")
     parser.add_argument(
         "--replay",
@@ -184,5 +193,6 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
     data = load_reference()
-    for stage in RUNS if args.stage == "all" else [args.stage]:
-        run(stage, data, args.replay, args.width)
+    stages = ["synthetic", "augmented"] if args.extended else list(RUNS)
+    for stage in stages if args.stage == "all" else [args.stage]:
+        run(stage, data, args.replay, args.width, args.extended)

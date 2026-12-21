@@ -1,0 +1,35 @@
+{
+  "parent_checkpoint_sha256": "57519597b44ca3ef3616985f6b9d3f65b72cdfaa867e94475dac54d7fa0bb712",
+  "control_additional_epochs": 0,
+  "control_finetuning": [
+    64,
+    40,
+    40
+  ],
+  "identical_finetuning_log_rows": 144,
+  "identical_normalized_predictions": 8000,
+  "narrow_extended_dev": [
+    {
+      "width": 176,
+      "stage": "synthetic",
+      "dev_count": 75,
+      "parameter_mse": 0.1549601638913462,
+      "curve_loss": 0.0004716369815354901,
+      "loss_75": 0.00854897326911012,
+      "loss_32": 0.008501372705085594,
+      "gap": 4.7600564024525074e-05,
+      "fit_min_75": ""
+    },
+    {
+      "width": 176,
+      "stage": "augmented",
+      "dev_count": 75,
+      "parameter_mse": 0.15170533132596145,
+      "curve_loss": 0.0003857802020515273,
+      "loss_75": 0.007650157735055096,
+      "loss_32": 0.007582355872287641,
+      "gap": 6.780186276745485e-05,
+      "fit_min_75": 0.007650159299373627
+    }
+  ]
+}
