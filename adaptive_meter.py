@@ -12,6 +12,11 @@ MODELS = BASE / "models" / "adaptive"
 def estimate(model, name, logs):
     low, high = np.split(logs, 2, axis=1)
     z = np.column_stack((low, high - low))
+    return estimate_features(model, name, z)
+
+
+def estimate_features(model, name, z):
+    """Evaluate an already encoded [log I_low, log(I_high/I_low)] matrix."""
     z = (z - model[name + "_center"]) / model[name + "_scale"]
     hidden = np.maximum(0, z @ model[name + "_W0"] + model[name + "_b0"])
     hidden = np.maximum(0, hidden @ model[name + "_W1"] + model[name + "_b1"])

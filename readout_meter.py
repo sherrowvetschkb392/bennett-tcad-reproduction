@@ -4,10 +4,38 @@ import argparse
 
 import numpy as np
 
-from adaptive_meter import MODELS, estimate, measure
+from adaptive_meter import MODELS, estimate, estimate_features, measure
 
 DEST = MODELS.parent / "readout"
-METHODS = ("direct", "fill_F", "fill_mean", "refit", "if_hit", "average")
+METHODS = (
+    "direct",
+    "fill_F",
+    "fill_mean",
+    "refit",
+    "if_hit",
+    "average",
+    "fill_pairs",
+    "only_L",
+    "only_R",
+)
+
+
+def paired_fill(obs, limit, log_f):
+    low, high = np.split(obs == limit, 2, axis=1)
+    both = low & high
+    return np.where(np.hstack((both, both)), log_f, obs)
+
+
+def feature_controls(obs, limit, log_f):
+    """Hold double hits at F. On unilateral hits swap only L or only R."""
+    pair = paired_fill(obs, limit, log_f)
+    full = np.where(obs == limit, log_f, obs)
+    l0, h0 = np.split(pair, 2, axis=1)
+    l1, h1 = np.split(full, 2, axis=1)
+    return {
+        "only_L": np.column_stack((l1, h0 - l0)),
+        "only_R": np.column_stack((l0, h1 - l1)),
+    }
 
 
 def load_pair(level, fold):
@@ -37,6 +65,7 @@ def estimates(old, new, name, obs):
     hit = obs == new["limit"]
     direct = estimate(old, name, obs).mean(1)
     refit = estimate(new, name, obs).mean(1)
+    controls = feature_controls(obs, new["limit"], new["log_F"])
     return {
         "direct": direct,
         "fill_F": estimate(old, name, np.where(hit, new["log_F"], obs)).mean(1),
@@ -44,6 +73,10 @@ def estimates(old, new, name, obs):
         "refit": refit,
         "if_hit": np.where(hit.any(axis=1), refit, direct),
         "average": (direct + refit) / 2,
+        "fill_pairs": estimate(
+            old, name, paired_fill(obs, new["limit"], new["log_F"])
+        ).mean(1),
+        **{key: estimate_features(old, name, z).mean(1) for key, z in controls.items()},
     }
 
 
@@ -79,9 +112,22 @@ def main():
         columns = f["columns"]
         truth = f["truth"][i]
     old, new = load_pair(args.level, fold)
-    count, preds = compare(
-        old, new, lambda ids: reported[np.searchsorted(columns, ids)]
-    )
+
+    def read(ids):
+        values = reported[np.searchsorted(columns, ids)]
+        low, high = np.split(values, 2)
+        for gate, a, b in zip(ids[:4], low, high):
+            if min(a, b) == new["limit"]:
+                ratio = max(a, b) - min(a, b)
+                change = 0.0 if a == b else np.log10(args.level)
+                print(
+                    f"Vgs {-5.9 + 1.8 * gate:5.1f} V   "
+                    f"low {10 ** (a - new['log_F']):.4g}F   high {10 ** (b - new['log_F']):.4g}F   "
+                    f"|log10 ratio| {ratio:.4f} -> {ratio + change:.4f} if filled to F"
+                )
+        return values
+
+    count, preds = compare(old, new, read)
     print(f"Device {i:05d}, fold {fold}, {args.level}F, {count} readings")
     for k, p in preds.items():
         print(f"{k:>10}   {p:8.3f} meV   absolute error {abs(p - truth):8.3f} meV")

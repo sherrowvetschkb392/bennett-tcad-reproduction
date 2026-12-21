@@ -160,7 +160,7 @@ def main():
                 )
             )
             summary[tag]["min"] = float(scores[tag].min())
-            summary[tag]["unique_12dp"] = int(len(np.unique(scores[tag].round(12))))
+            summary[tag]["unique_12dp"] = len(np.unique(scores[tag].round(12)))
             summary[tag]["count_below_0.95"] = int((scores[tag] < 0.95).sum())
             summary[tag]["median_per_channel"] = np.median(channels, axis=0).tolist()
         diff = scores["25000"] - scores["1000"]

@@ -33,9 +33,8 @@ def recover(obs, models):
             ("B", (fold == i) & up, slice(None)),
         ):
             if mask.any():
-                for key, values in estimates(
-                    old, new, name, obs[mask][:, cols]
-                ).items():
+                acquired = obs[mask][:, cols]
+                for key, values in estimates(old, new, name, acquired).items():
                     pred[key][mask] = values
     np.testing.assert_allclose(
         pred["direct"], np.where(up, after, before), rtol=0, atol=1e-9
@@ -96,7 +95,9 @@ def run():
     rows = []
     samples = {"truth": phi[:100], "columns": PANEL}
     cases = [Condition(f"floor_{k}", floor=k) for k in (2, 5)]
-    cases.append(Condition("mixed_5", "ar", paired=True, delay=1, additive=0.5, floor=5))
+    cases.append(
+        Condition("mixed_5", "ar", paired=True, delay=1, additive=0.5, floor=5)
+    )
     for case in cases:
         level = case.floor
         models = [load_pair(level, i) for i in range(3)]
