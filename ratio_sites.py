@@ -32,8 +32,10 @@ def describe_sites(x, indices):
     ratio = x[:, indices + 32] - x[:, indices]
     corr = np.corrcoef(ratio, rowvar=False)
     return {
-        "abs_corr_median": float(np.median(abs(corr[np.triu_indices(8, 1)]))),
-        "pc1_share": float(np.linalg.eigvalsh(corr)[-1] / 8),
+        "abs_corr_median": float(
+            np.median(abs(corr[np.triu_indices(len(indices), 1)]))
+        ),
+        "pc1_share": float(np.linalg.eigvalsh(corr)[-1] / len(indices)),
     }
 
 

@@ -1,5 +1,7 @@
 # 二维晶体管参数提取论文复现
 
+[按预测增益逐次选点](docs/increment.md)　16 个电流读数下，均匀取点保留优势。缩减到 8 个读数后，考虑噪声的增量方案减少了严重超差，同时提高了典型误差。结果来自已有仿真库和假设噪声。[预设方案](docs/increment_plan.md) · [分组汇总](results/ratio/increment_summary.csv)
+
 **研究进展**　[电流比与栅压选点对照](docs/ratio.md)显示，将 8 个栅压集中到势垒关联最强的区间后，势垒绝对误差中位数由 8.38 升至 12.94 meV。这里用的是已有仿真曲线和单输出网络。[对照方案](docs/ratio_plan.md) · [数据表](results/ratio)
 
 > 本分支单独记录 [WS₂ 采样与势垒提取实验](docs/sampling.md)。同样取 16 个读数，显式计算两漏压的对数电流比能降低干净仿真曲线上的预测误差，效果会随噪声相关性变化。这里的单输出小网络和采样策略属于项目扩展。[预设方案](docs/sampling_plan.md) · [逐项结果](results/sampling)
