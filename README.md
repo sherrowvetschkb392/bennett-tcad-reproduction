@@ -1,5 +1,7 @@
 # 二维晶体管参数提取论文复现
 
+**研究进展**　[电流比与栅压选点对照](docs/ratio.md)显示，将 8 个栅压集中到势垒关联最强的区间后，势垒绝对误差中位数由 8.38 升至 12.94 meV。这里用的是已有仿真曲线和单输出网络。[对照方案](docs/ratio_plan.md) · [数据表](results/ratio)
+
 > 本分支单独记录 [WS₂ 采样与势垒提取实验](docs/sampling.md)。同样取 16 个读数，显式计算两漏压的对数电流比能降低干净仿真曲线上的预测误差，效果会随噪声相关性变化。这里的单输出小网络和采样策略属于项目扩展。[预设方案](docs/sampling_plan.md) · [逐项结果](results/sampling)
 
 Bennett 等，[Deep Learning to Automate Parameter Extraction and Model Fitting of Two-Dimensional Transistors](https://doi.org/10.34133/research.1103)，Research，2026。本文对照[预印本 v2](https://arxiv.org/pdf/2507.05134v2)和[作者仓库 908a185](https://github.com/RKABennett/deep-learning-for-transistor-parameter-extraction/tree/908a185c6dca960c1c7be411957a174d902a2193)。

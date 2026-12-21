@@ -81,6 +81,8 @@ def design(x, phi, method):
 
 def encode(z, mode):
     """All encodings are invertible on the 16 selected measurements."""
+    if isinstance(mode, np.ndarray):
+        return z @ mode
     if mode == "log":
         return z
     if mode == "step":
@@ -98,15 +100,15 @@ def augment_epoch(x, cols, rng):
     return out
 
 
-def fit_one(task):
+def fit_one(task, *, input_scale=None):
     fold, name, mode, seed, z, noise, phi, parts, *augment = task
     train, val, test = parts
     with threadpool_limits(limits=1):
         features = encode(z, mode)
         center = features[train].mean(axis=0)
-        scale = features[train].std(axis=0)
-        if np.any(scale == 0):
-            raise ValueError("Constant input")
+        scale = features[train].std(axis=0) if input_scale is None else input_scale
+        if scale.shape != center.shape or not np.all(scale > 0):
+            raise ValueError("Invalid input scale")
         clean = (features - center) / scale
         x = clean[train]
         y = (phi[train] - 260) / 250
