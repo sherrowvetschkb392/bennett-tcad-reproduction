@@ -1,4 +1,4 @@
-"""NumPy replay: compare four estimates using the very same acquired readings."""
+"""NumPy replay: compare estimates using the very same acquired readings."""
 
 import argparse
 
@@ -7,7 +7,7 @@ import numpy as np
 from adaptive_meter import MODELS, estimate, measure
 
 DEST = MODELS.parent / "readout"
-METHODS = ("direct", "fill_F", "fill_mean", "refit")
+METHODS = ("direct", "fill_F", "fill_mean", "refit", "if_hit", "average")
 
 
 def load_pair(level, fold):
@@ -35,11 +35,15 @@ def estimates(old, new, name, obs):
     if np.any(obs < new["limit"]):
         raise ValueError("Input must already reflect the configured reporting limit")
     hit = obs == new["limit"]
+    direct = estimate(old, name, obs).mean(1)
+    refit = estimate(new, name, obs).mean(1)
     return {
-        "direct": estimate(old, name, obs).mean(1),
+        "direct": direct,
         "fill_F": estimate(old, name, np.where(hit, new["log_F"], obs)).mean(1),
         "fill_mean": estimate(old, name, np.where(hit, fill, obs)).mean(1),
-        "refit": estimate(new, name, obs).mean(1),
+        "refit": refit,
+        "if_hit": np.where(hit.any(axis=1), refit, direct),
+        "average": (direct + refit) / 2,
     }
 
 

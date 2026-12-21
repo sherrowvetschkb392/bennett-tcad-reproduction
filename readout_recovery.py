@@ -8,6 +8,7 @@ from adaptive_fit import DRAWS
 from readout import (
     FIRST,
     LOG_F,
+    MORE,
     OUT,
     PANEL,
     SEVERE,
@@ -42,7 +43,20 @@ def recover(obs, models):
     return pred, up, fold
 
 
-def summaries(level, draw, phi, logs, pred, up, fold):
+def flags(obs, up, limit):
+    hit = obs == limit
+    hit[np.ix_(~up, MORE)] = False
+    low, high = np.split(hit, 2, axis=1)
+    any_hit = hit.any(axis=1)
+    asymmetric = (low != high).any(axis=1)
+    return {
+        "no_hit": ~any_hit,
+        "both_only": any_hit & ~asymmetric,
+        "one_sided": asymmetric,
+    }
+
+
+def summaries(case, draw, phi, logs, obs, pred, up, fold):
     hit = (logs[:, FIRST] <= LOG_F).any(axis=1)
     old = abs(pred["direct"] - phi) > SEVERE
     groups = {
@@ -52,13 +66,15 @@ def summaries(level, draw, phi, logs, pred, up, fold):
         "170to400": (phi >= 170) & (phi <= 400),
         "stopped": ~up,
         "upgraded": up,
+        **flags(obs, up, np.log10(case.floor * F)),
         **{f"fold_{i}": fold == i for i in range(3)},
     }
     for name, mask in groups.items():
         for key, p in pred.items():
             bad = abs(p - phi) > SEVERE
             yield {
-                "level": level,
+                "level": case.floor,
+                "case": case.name,
                 "draw": draw,
                 "group": name,
                 "method": key,
@@ -79,25 +95,27 @@ def run():
         }
     rows = []
     samples = {"truth": phi[:100], "columns": PANEL}
-    for level in (2, 5):
+    cases = [Condition(f"floor_{k}", floor=k) for k in (2, 5)]
+    cases.append(Condition("mixed_5", "ar", paired=True, delay=1, additive=0.5, floor=5))
+    for case in cases:
+        level = case.floor
         models = [load_pair(level, i) for i in range(3)]
-        case = Condition(f"floor_{level}", floor=level)
         for draw, seed in enumerate(DRAWS):
             obs, _ = observe(logs, case, sources(seed, len(phi)))
             assert np.all(obs >= np.log10(level * F))
             pred, up, fold = recover(obs, models)
-            if draw == 0:
+            if draw == 0 and case.kind == "iid":
                 samples["fold"] = fold[:100]
                 samples[f"level_{level}"] = obs[:100]
-            results = list(summaries(level, draw, phi, logs, pred, up, fold))
-            ref = expected[case.name, draw]
+            results = list(summaries(case, draw, phi, logs, obs, pred, up, fold))
             for r in results:
                 if r["group"] != "all":
                     continue
-                if r["method"] == "direct":
+                if r["method"] == "direct" and case.kind == "iid":
+                    ref = expected[case.name, draw]
                     for k in ("readings", *stats(pred["direct"], phi)):
                         assert float(ref[k]) == r[k], (k, r[k], ref[k])
-                print(level, draw, r["method"], r["gt100"], r["median"], flush=True)
+                print(case.name, draw, r["method"], r["gt100"], r["median"], flush=True)
             rows.extend(results)
     save("recovery.csv", rows)
     np.savez_compressed(DEST / "examples.npz", **samples)
