@@ -1,5 +1,7 @@
 # 二维晶体管参数提取论文复现
 
+> 本分支单独记录 [WS₂ 采样与势垒提取实验](docs/sampling.md)。同样取 16 个读数，显式计算两漏压的对数电流比能降低干净仿真曲线上的预测误差，效果会随噪声相关性变化。这里的单输出小网络和采样策略属于项目扩展。[预设方案](docs/sampling_plan.md) · [逐项结果](results/sampling)
+
 Bennett 等，[Deep Learning to Automate Parameter Extraction and Model Fitting of Two-Dimensional Transistors](https://doi.org/10.34133/research.1103)，Research，2026。本文对照[预印本 v2](https://arxiv.org/pdf/2507.05134v2)和[作者仓库 908a185](https://github.com/RKABennett/deep-learning-for-transistor-parameter-extraction/tree/908a185c6dca960c1c7be411957a174d902a2193)。
 
 **部分复现。** 在同一批 500 组仿真数据上，我们分别训练了直接提取参数的逆向网络和使用 10 万组合成数据预训练再微调的逆向网络。后者在 1,000 颗测试器件上的回代 R² 第 5 百分位从 0.97748 提升到 0.98415，八个参数的绝对误差中位数均下降。这是固定划分下两套完整训练方案的比较。论文图 4A 的五次重采样、全部样本规模和实测验证尚未完成，补充图 S3 的三个分位数仍有差异。

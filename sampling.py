@@ -90,8 +90,16 @@ def encode(z, mode):
     raise ValueError(mode)
 
 
+def augment_epoch(x, cols, rng):
+    """In log-current space, perturb half the rows before any feature transform."""
+    idx = rng.choice(len(x), len(x) // 2, replace=False)
+    out = x.copy()
+    out[idx] += rng.normal(0, 0.01, (len(idx), 64))[:, cols]
+    return out
+
+
 def fit_one(task):
-    fold, name, mode, seed, z, noise, phi, parts = task
+    fold, name, mode, seed, z, noise, phi, parts, *augment = task
     train, val, test = parts
     with threadpool_limits(limits=1):
         features = encode(z, mode)
@@ -112,20 +120,27 @@ def fit_one(task):
         )
         best_mae = np.inf
         trace = []
+        if augment:
+            rng = np.random.default_rng([1223, fold, seed])
+            raw_train = z[train]
         for epoch in range(1, 101):
+            if augment:
+                current = augment_epoch(raw_train, augment[0], rng)
+                x = (encode(current, mode) - center) / scale
             net.partial_fit(x, y)
             if epoch % 5 == 0:
                 mae = np.abs(net.predict(clean[val]) * 250 + 260 - phi[val]).mean()
                 trace.append(mae)
                 if mae < best_mae:
                     winner, best_mae, chosen = deepcopy(net), mae, epoch
-        noisy = (encode(z[test] + noise, mode) - center) / scale
+        perturbations = noise if isinstance(noise, tuple) else (noise,)
+        noisy = [(encode(z[test] + dz, mode) - center) / scale for dz in perturbations]
         preds = (
             np.vstack(
                 (
                     winner.predict(clean[test]),
                     net.predict(clean[test]),
-                    winner.predict(noisy),
+                    *(winner.predict(a) for a in noisy),
                 )
             )
             * 250
