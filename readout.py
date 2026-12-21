@@ -60,7 +60,7 @@ def save(name, rows):
         w.writerows(rows)
 
 
-def raw_panel():
+def raw_parameters():
     ref.check_archive()
     with ZipFile(ref.ARCHIVE) as z:
         curves, raw, keys = ref.read_dataset(z, z.namelist()[0], log_floor=1e-300)
@@ -68,7 +68,12 @@ def raw_panel():
     logs = np.column_stack([curves[:N, :, 1], curves[:N, :, 3]])[:, PANEL]
     if logs.min() <= -300:
         raise ValueError("Unexpected zero-current endpoint")
-    return logs, convert(raw[:N])[:, 1] + 10
+    return logs, convert(raw[:N])
+
+
+def raw_panel():
+    logs, params = raw_parameters()
+    return logs, params[:, 1] + 10
 
 
 def order(paired):
