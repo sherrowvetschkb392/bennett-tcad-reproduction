@@ -10,6 +10,8 @@ __pycache__/
 *.npy
 *.npz
 !models/ws2_w176.npz
+!models/adaptive/examples.npz
+!models/adaptive/meter_[012].npz
 *.log
 .pytest_cache/
 .ruff_cache/

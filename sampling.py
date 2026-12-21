@@ -100,7 +100,7 @@ def augment_epoch(x, cols, rng):
     return out
 
 
-def fit_one(task, *, input_scale=None):
+def fit_one(task, *, input_scale=None, return_model=False):
     fold, name, mode, seed, z, noise, phi, parts, *augment = task
     train, val, test = parts
     with threadpool_limits(limits=1):
@@ -155,6 +155,8 @@ def fit_one(task, *, input_scale=None):
             or len(net.loss_curve_) != 100
         ):
             raise ValueError("Training failed")
+    if return_model:
+        return center,scale,winner.coefs_,winner.intercepts_
     return (fold, name, mode, seed, chosen, trace, preds)
 
 

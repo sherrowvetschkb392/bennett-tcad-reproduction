@@ -1,0 +1,9 @@
+before,after,before_gt100,after_gt100,corrected,new,both
+fixed12,gain,1015,879,668,532,347
+fixed12,gain_B,1015,811,617,413,398
+nested12,gain_B,931,811,310,190,621
+B,gain_B,816,811,18,13,798
+gain,same_list_B,879,809,424,354,455
+choose,choose_list_B,826,811,129,114,697
+fixed12,individual,1015,811,617,413,398
+B,individual,816,811,16,11,800
