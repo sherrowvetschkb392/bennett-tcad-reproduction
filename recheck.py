@@ -28,7 +28,7 @@ OUT = BASE / "results"
 TEST_N = 1000
 
 
-def read_dataset(z, root):
+def read_dataset(z, root, *, log_floor=FLOOR):
     """Unscaled currents, parameters and keys in the original device order."""
     names = sorted(
         p[: -len("variables.csv")] for p in z.namelist() if p.endswith("/variables.csv")
@@ -56,7 +56,7 @@ def read_dataset(z, root):
             x[i, :, 2 * j] = np.maximum(np.interp(V, v, current), FLOOR)
             with np.errstate(divide="ignore"):
                 log_i = np.log10(np.abs(current))
-            x[i, :, 2 * j + 1] = np.maximum(np.interp(V, v, log_i), np.log10(FLOOR))
+            x[i, :, 2 * j + 1] = np.maximum(np.interp(V, v, log_i), np.log10(log_floor))
     assert np.isfinite(x).all() and np.isfinite(params).all()
     return x, params, keys
 

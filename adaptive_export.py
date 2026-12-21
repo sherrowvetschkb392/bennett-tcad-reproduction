@@ -31,6 +31,14 @@ def flatten_forest(forest):
     }
 
 
+def pack_estimator(model, name, params):
+    """Store three fitted regressors in the array layout used by estimate()."""
+    model[name + "_center"], model[name + "_scale"] = params[0][:2]
+    for j in range(3):
+        model[f"{name}_W{j}"] = np.stack([a[2][j] for a in params])
+        model[f"{name}_b{j}"] = np.stack([a[3][j] for a in params])[:, None, :]
+
+
 def run():
     MODELS.mkdir(exist_ok=True, parents=True)
     x, phi = load_pool()
@@ -79,12 +87,7 @@ def run():
             }
             for name in ("start", "B"):
                 params = [jobs[name, s].result() for s in SEEDS]
-                model[name + "_center"], model[name + "_scale"] = params[0][:2]
-                for j in range(3):
-                    model[f"{name}_W{j}"] = np.stack([a[2][j] for a in params])
-                    model[f"{name}_b{j}"] = np.stack([a[3][j] for a in params])[
-                        :, None, :
-                    ]
+                pack_estimator(model, name, params)
             np.savez_compressed(MODELS / f"meter_{i}.npz", **model)
             for draw, observations in enumerate(obs[:, nc:]):
                 start = observations[:, COLS["start"]]
