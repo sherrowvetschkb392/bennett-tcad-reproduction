@@ -13,6 +13,7 @@ __pycache__/
 !models/adaptive/examples.npz
 !models/adaptive/meter_[012].npz
 !models/readout/examples.npz
+!models/readout/repeat.npz
 !models/readout/limit_[25]_[012].npz
 *.log
 .pytest_cache/

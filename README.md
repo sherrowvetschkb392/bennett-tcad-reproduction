@@ -1,5 +1,7 @@
 # 二维晶体管参数提取论文复现
 
+**每颗器件该复测哪三个栅压？**　[逐颗选点与全部 56 种固定组合](docs/repeat.md)。同一批 25,000 颗仿真器件、同样的读数预算下，假设两次误差独立，逐颗选点的八轮平均严重超差为 663.4 颗，最佳固定组合为 716 颗。在作者实验估计的 170–400 meV 区间，差距缩至 3.5 颗，误差高度相关时进一步缩小。运行 `python repeat_meter.py --device 49` 看一次决策。[为什么部分器件被低估](docs/interval.md) · [复测方案](docs/repeat_plan.md) · [结果表](results/interval/comparison.csv)
+
 **当低电流读数触及下限**　[第 39 号器件和 25,000 颗器件的对照](docs/readout.md)。把模拟报告下限提高到 5 倍，使用相同的 303,216 个读数，按新下限重训让势垒误差超过 100 meV 的器件从 1,266 颗降到 883 颗。旧网络保留读到的电流比、只修正低漏压输入时有 847 颗超差。两种方法在 170–400 meV 子组均增加了超差。用 `python readout_meter.py --device 39 --level 5` 查看单颗回放。[原计划](docs/readout_plan.md) · [追加对照](docs/readout_recovery_plan.md) · [结果表](results/readout)
 
 **自适应测量演示**　[先测 8 个电流，再决定是否补测](docs/adaptive.md)。同样 30 万个读数，按补测收益分配后，势垒误差超过 100 meV 的器件从 1,015 颗降至 879 颗，中位误差从 10.68 升至 11.53 meV。使用已有仿真曲线与假设噪声。在装有 NumPy 的环境运行 `python adaptive_meter.py --device 22` 可直接回放单颗器件。[实验计划](docs/adaptive_plan.md) · [结果表](results/adaptive)
