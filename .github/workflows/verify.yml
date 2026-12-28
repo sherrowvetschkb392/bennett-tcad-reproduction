@@ -1,0 +1,29 @@
+name: Verify replay
+on:
+  push:
+    branches: [main]
+    paths: ["**.py", "models/**", "results/**", "requirements*.txt", "docs/examples.js", ".github/workflows/verify.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.10"
+      - run: python -m pip install -r requirements-study.txt
+      - run: python -m unittest discover -q
+      - run: python repeat_meter.py --device 49
+      - run: python repeat_audit.py
+      - run: git diff --exit-code -- results/interval/comparison.csv

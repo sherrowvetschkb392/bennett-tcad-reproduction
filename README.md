@@ -58,6 +58,8 @@ Choose IDs 0–99 or add `--count 1` to repeat one pair. For the offline browser
 
 ### Verify the benchmark
 
+[![Verify replay](https://github.com/sherrowvetschkb392/bennett-tcad-reproduction/actions/workflows/verify.yml/badge.svg)](https://github.com/sherrowvetschkb392/bennett-tcad-reproduction/actions/workflows/verify.yml)
+
 ```sh
 python -m pip install -r requirements-study.txt
 python -m unittest discover -q

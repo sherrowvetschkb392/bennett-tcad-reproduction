@@ -58,7 +58,7 @@ Please cite the original authors when using their data, models or methods. If us
 ```bibtex
 @article{Bennett2026,
   author = {Bennett, Robert K. A. and Uslu, Jan-Lucas and Gault, Harmon F. and
-            Hoang, Lauren and Khan, Asir Intisar and Peña, Tara and Neilson, Kathryn and
+            Khan, Asir Intisar and Hoang, Lauren and Peña, Tara and Neilson, Kathryn and
             Song, Young Suh and Zhang, Zhepeng and Mannix, Andrew J. and Pop, Eric},
   title = {Deep Learning to Automate Parameter Extraction and Model Fitting
            of Two-Dimensional Transistors},

@@ -51,6 +51,8 @@ python repeat_meter.py --device 49
 
 核对已归档的指标、测量预算和程序行为可以执行以下命令。
 
+[![自动核验](https://github.com/sherrowvetschkb392/bennett-tcad-reproduction/actions/workflows/verify.yml/badge.svg)](https://github.com/sherrowvetschkb392/bennett-tcad-reproduction/actions/workflows/verify.yml)
+
 ```sh
 python -m pip install -r requirements-study.txt
 python -m unittest discover -q
