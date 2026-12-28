@@ -4,7 +4,7 @@
 
 ## 1. 固定运行环境
 
-在 Windows PowerShell 中执行。GitHub 的私有仓库需要具有读取权限的 Git 登录凭据。
+以下命令在 Windows PowerShell 中执行。克隆仓库后，从项目根目录运行脚本。
 
 ```powershell
 git clone https://github.com/sherrowvetschkb392/bennett-tcad-reproduction.git

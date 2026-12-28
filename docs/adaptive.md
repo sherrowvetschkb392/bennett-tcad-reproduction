@@ -6,7 +6,7 @@
 
 ## 直接看一颗器件的决策
 
-在本研究分支仓库根目录运行。演示只依赖 NumPy，无需下载 TCAD 压缩包或重新训练。
+在仓库根目录运行。演示只依赖 NumPy，无需下载 TCAD 压缩包或重新训练。
 
 ```powershell
 py -3.10 -m venv .venv
@@ -102,7 +102,7 @@ $py = ".\.venv\Scripts\python.exe"
 
 ## 复跑和检查
 
-在本分支仓库根目录，使用[锁定训练环境](../requirements-win-py310.lock)，按顺序执行。完整复跑会更新对应结果文件和本地缓存。直接演示无需这些步骤。
+在仓库根目录，使用[锁定训练环境](../requirements-win-py310.lock)，按顺序执行。完整复跑会更新对应结果文件和本地缓存。直接演示无需这些步骤。
 
 ```powershell
 $py = ".\.venv\Scripts\python.exe"

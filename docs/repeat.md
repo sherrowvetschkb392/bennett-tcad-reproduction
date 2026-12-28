@@ -6,7 +6,7 @@
 
 ## 先试一颗
 
-仓库研究分支内只需 Python 和 NumPy。可选器件编号 0–99，可加 `--count 1` 改为只复测一个栅压。下面三个例子分别展示改进、退步和直接停止。
+单颗演示只需 Python 和 NumPy。可选器件编号 0–99，可加 `--count 1` 改为只复测一个栅压。下面三个例子分别展示改进、退步和直接停止。
 
 ```powershell
 python repeat_meter.py --device 49
@@ -77,7 +77,7 @@ python repeat_meter.py --device 39
 
 ## 复跑与核对
 
-从[上轮训练环境](readout.md#从数据到验证)出发。权重已包含在研究分支中，完整复跑需要原始数据压缩包。只重算最后的比较表可单独执行 `repeat_audit.py`。
+从[上轮训练环境](readout.md#从数据到验证)出发。权重已包含在仓库中，完整复跑需要原始数据压缩包。只重算最后的比较表可单独执行 `repeat_audit.py`。
 
 ```powershell
 python fetch.py

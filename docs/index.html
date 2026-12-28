@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WS₂ Replay · Adaptive transistor measurements</title>
+<meta name="description" content="Pick three gate voltages for a simulated WS₂ transistor and compare your choice with a neural network. Explore 100 TCAD examples in your browser.">
+<link rel="stylesheet" href="replay.css">
+<header><nav>
+<a class="brand" href="./"><svg viewBox="0 0 32 32" width="32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#006559"/><path d="M4 23H10C19 23 13 9 23 9H28M4 17H9C15 17 11 6 19 6M13 26C24 26 18 14 28 14" stroke="#fff" fill="none" stroke-width="2"/></svg> WS₂ Replay</a>
+<button id="lang">中文</button>
+<a class="repo" href="https://github.com/sherrowvetschkb392/bennett-tcad-reproduction">GitHub ↗</a>
+</nav></header>
+<main>
+<p class="kicker" id="caption"></p>
+<h1 id="title"></h1>
+<p id="lead"></p>
+<section class="board">
+<div class="toolbar">
+<div class="together"><label for="device" id="sample"></label><button id="prev">‹</button><select id="device"></select><button id="next">›</button></div>
+<div class="together cases"><button data-id="49"></button><button data-id="75"></button><button data-id="39"></button></div>
+</div>
+<div class="panels">
+<div class="plot">
+<div class="legend"><b id="current"></b><span class="dot">0.1 V</span><span class="diamond">1.0 V</span></div>
+<svg id="graph" role="img" viewBox="0 0 570 232"></svg>
+<div class="pickhead"><b id="choose"></b><button id="reset"></button></div>
+<div id="gates"></div>
+<p id="note"></p>
+</div>
+<aside aria-live="polite">
+<div id="badge"></div>
+<h2 id="result"></h2>
+<p class="big"><strong id="estimate"></strong> meV</p>
+<div class="line"><span id="ref"></span><b id="truth"></b></div>
+<h3 id="error"></h3>
+<div id="bars"></div>
+<p id="summary"></p>
+</aside>
+</div>
+</section>
+<details><summary id="tableTitle"></summary><table id="table"></table></details>
+<p id="method"></p>
+<footer><a id="report" href="https://github.com/sherrowvetschkb392/bennett-tcad-reproduction/blob/main/docs/repeat.md"></a>
+<a id="data" href="https://github.com/sherrowvetschkb392/bennett-tcad-reproduction/blob/main/DATA.md"></a>
+<a id="star" href="https://github.com/sherrowvetschkb392/bennett-tcad-reproduction"></a></footer>
+<noscript>Enable JavaScript to select a device or run python repeat_meter.py --device 49 locally.</noscript>
+</main>
+<script src="examples.js"></script>
+<script src="replay.js"></script>
+</html>

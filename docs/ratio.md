@@ -105,7 +105,7 @@ ZCA 白化利用训练数据的协方差降低各列间相关性，也会放大�
 
 ## 如何复跑
 
-在本研究分支的根目录使用 [锁定环境](../requirements-win-py310.lock)。若要重新生成上轮用于核对的逐器件预测，先按[上轮复跑步骤](sampling.md)执行 sampling.py。以下分析会覆盖同名结果表。
+在仓库根目录使用 [锁定环境](../requirements-win-py310.lock)。若要重新生成上轮用于核对的逐器件预测，先按[上轮复跑步骤](sampling.md)执行 sampling.py。以下分析会覆盖同名结果表。
 
 ```powershell
 $py = ".\.venv\Scripts\python.exe"

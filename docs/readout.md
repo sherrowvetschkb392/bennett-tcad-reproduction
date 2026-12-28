@@ -6,7 +6,7 @@
 
 ## 先看第 39 号器件
 
-在研究分支的仓库根目录用装有 NumPy 的 Python 运行。模型和前 100 颗器件的主扰动样例已经存好，无需下载原始数据。
+在仓库根目录用装有 NumPy 的 Python 运行。模型和前 100 颗器件的主扰动样例已经存好，无需下载原始数据。
 
 ```powershell
 python readout_meter.py --device 39 --level 5
