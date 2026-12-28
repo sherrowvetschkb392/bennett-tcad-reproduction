@@ -99,8 +99,13 @@ function render(focus) {
   set("method",t("Precomputed replay of the first 100 simulated WS₂ devices, with independent noise. The model picks the voltages where small changes in current move its estimate the most. F is the original current floor. A dashed horizontal line marks 5F. Lines between readings guide the eye. Overlapping symbols indicate equal or nearly equal readings.","基于前 100 颗 WS₂ 仿真器件预先计算，两次读数误差独立。模型优先复测电流稍有改变就会明显影响估计的栅压。F 为原电流下限，水平虚线标出 5F。点间连线仅供观察趋势，电流相近时标记会重叠。"));
   set("report",t("Results on 25,000 devices ↗","25,000 颗器件的结果 ↗"));
   set("data",t("Data sources ↗","数据来源 ↗"));set("star",t("Star on GitHub ☆","在 GitHub 收藏 ☆"));
+  set("copy",t("Copy replay link","复制本次回放链接"));
+  el("copy").hidden=up&&!done;
+  el("link").hidden=true;
   const hash="#"+id+(done&&!model?"-"+key(selected):"");
-  if (location.protocol!=="file:") history.replaceState(null,"",location.pathname+"?lang="+(zh?"zh":"en")+hash);
+  const route="?lang="+(zh?"zh":"en")+hash;
+  if (location.protocol!=="file:") history.replaceState(null,"",location.pathname+route);
+  el("link").value="https://sherrowvetschkb392.github.io/bennett-tcad-reproduction/"+route;
 }
 function openDevice(i, picks) {
   id=(i+100)%100;
@@ -119,5 +124,19 @@ el("next").onclick=()=>openDevice(id+1);
 el("lang").onclick=()=>{zh=!zh;render();};
 document.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>openDevice(Number(b.dataset.id)));
 window.addEventListener("resize",()=>draw(replay.devices[id]));
-const parts=location.hash.match(/^#(\d{1,2})(?:-([0-7]{3}))?$/);
-openDevice(parts?Number(parts[1]):49,parts?.[2]?.split("").map(Number));
+el("copy").onclick=async()=>{
+  try {
+    await navigator.clipboard.writeText(el("link").value);
+    set("copy",t("Link copied","链接已复制"));
+  } catch {
+    el("link").ariaLabel=t("Replay link","回放链接");
+    el("link").hidden=false;
+    el("link").select();
+  }
+};
+function fromLink(){
+  const parts=location.hash.match(/^#(\d{1,2})(?:-([0-7]{3}))?$/);
+  openDevice(parts?Number(parts[1]):49,parts?.[2]?.split("").map(Number));
+}
+window.addEventListener("hashchange",fromLink);
+fromLink();
