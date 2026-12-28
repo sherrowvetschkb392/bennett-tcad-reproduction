@@ -22,12 +22,12 @@
 先在仓库根目录按[环境说明](protocol.md)安装基础依赖，再运行以下命令。已有通过校验的上游压缩包时可省略第一行。
 
 ```shell
-python fetch.py
-python probe_barrier.py
+python -m ws2.paper.fetch
+python -m ws2.paper.probe_barrier
 python -m unittest -v test_barrier
 ```
 
-[脚本](../probe_barrier.py)独立从固定版本的原始数据和权重开始计算，沿用[逆向复测](inverse.md)的全数据归一化、两种漏压、32 点栅压网格及电流和对数电流四通道等权 R²。逆向网络为 `NN_inverse.keras`，正向网络为 `NN_forward_well_trained.keras`。每次只交换归一化参数中的 `chi0`，按原始单位换算时，势垒高度为 `5000 − 1000 × chi0` meV。测试会校验交换的列，并将两个未混合输入组与历史正向和逆向评分逐器件核对。
+[脚本](../ws2/paper/probe_barrier.py)独立从固定版本的原始数据和权重开始计算，沿用[逆向复测](inverse.md)的全数据归一化、两种漏压、32 点栅压网格及电流和对数电流四通道等权 R²。逆向网络为 `NN_inverse.keras`，正向网络为 `NN_forward_well_trained.keras`。每次只交换归一化参数中的 `chi0`，按原始单位换算时，势垒高度为 `5000 − 1000 × chi0` meV。测试会校验交换的列，并将两个未混合输入组与历史正向和逆向评分逐器件核对。
 
 [逐器件 CSV](../results/barrier_swaps.csv) 和[汇总 JSON](../results/barrier_summary.json) 还记录了三个无量纲距离。两组曲线在每个通道逐点相减，除以对应 TCAD 曲线沿栅压的标准差，再将四个通道、32 个采样点的全部差值取均方根。
 

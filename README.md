@@ -2,9 +2,9 @@
 
 **Which three gate voltages would you measure twice?** Pick them yourself on a simulated transistor, then compare your Schottky barrier estimate with a neural network’s choice.
 
-[**Try the interactive demo ↗**](https://sherrowvetschkb392.github.io/bennett-tcad-reproduction/?lang=en#49) · [中文说明](README.zh-CN.md) · [Data & attribution](DATA.md) · [Benchmark CSV](results/interval/comparison.csv) · [Paper reproduction](REPRODUCTION.md)
+[**Try the interactive demo ↗**](https://sherrowvetschkb392.github.io/bennett-tcad-reproduction/?lang=en#49) · [中文说明](README.zh-CN.md) · [Project map](docs/README.md) · [Data & attribution](DATA.md) · [Benchmark CSV](results/interval/comparison.csv) · [Paper reproduction](REPRODUCTION.md)
 
-[![Interactive replay for device 49. With six extra readings the absolute barrier error falls from 69.39 to 31.23 meV. Open the demo to try another selection.](docs/replay-preview.png)](https://sherrowvetschkb392.github.io/bennett-tcad-reproduction/?lang=en#49)
+[![Interactive replay for device 49. With six extra readings the absolute barrier error falls from 69.39 to 31.23 meV. Open the demo to try another selection.](docs/web/replay-preview.png)](https://sherrowvetschkb392.github.io/bennett-tcad-reproduction/?lang=en#49)
 
 Try [a device that improves](https://sherrowvetschkb392.github.io/bennett-tcad-reproduction/?lang=en#49), [one that gets worse](https://sherrowvetschkb392.github.io/bennett-tcad-reproduction/?lang=en#75), or [one that stops after eight readings](https://sherrowvetschkb392.github.io/bennett-tcad-reproduction/?lang=en#39). The browser replays precomputed results for 100 devices. The Python version runs the models locally.
 
@@ -34,7 +34,7 @@ The fixed winners were selected after scoring. Each strategy used the same 8 or 
 
 **The benefit depends on noise.** At repeat-error correlation 0.8, the full-set comparison narrowed to 854.13 vs 846.38 large errors. In the 170–400 meV subset, the difference fell to 0.125 devices per run. This study does not establish instrument time savings or performance on fabricated devices.
 
-[All 56 combinations](results/interval/fixed_triples.csv) · [Per-run results](results/interval/repeats.csv) · [Why some barriers are underestimated](docs/interval.md) · [Experimental design](docs/repeat_plan.md)
+[All 56 combinations](results/interval/fixed_triples.csv) · [Per-run results](results/interval/repeats.csv) · [Why some barriers are underestimated](docs/interval.md) · [Experimental design](docs/plans/repeat_plan.md)
 
 ## Run it locally
 
@@ -61,12 +61,12 @@ Choose IDs 0–99 or add `--count 1` to repeat one pair. For the offline browser
 [![Verify replay](https://github.com/sherrowvetschkb392/bennett-tcad-reproduction/actions/workflows/verify.yml/badge.svg)](https://github.com/sherrowvetschkb392/bennett-tcad-reproduction/actions/workflows/verify.yml)
 
 ```sh
-python -m pip install -r requirements-study.txt
+python -m pip install -r requirements/study.txt
 python -m unittest discover -q
-python repeat_audit.py
+python -m ws2.measurement.repeat_audit
 ```
 
-These checks use the committed predictions, tables and numeric weights. To recompute the benchmark from the pinned upstream archive, run `python fetch.py` (127 MB), then `python interval.py`, `python repeat.py` and `python repeat_audit.py`. These commands rewrite the corresponding result tables. [Data splits, file map and checksums](DATA.md) · [Full reproduction protocol](docs/protocol.md)
+These checks use the committed predictions, tables and numeric weights. To recompute the benchmark from the pinned upstream archive, run `python -m ws2.paper.fetch` (127 MB), then `python -m ws2.measurement.interval`, `python -m ws2.measurement.repeat` and `python -m ws2.measurement.repeat_audit`. These commands rewrite the corresponding result tables. [Data splits, file map and checksums](DATA.md) · [Full reproduction protocol](docs/protocol.md)
 
 ## How far did the paper reproduction get?
 

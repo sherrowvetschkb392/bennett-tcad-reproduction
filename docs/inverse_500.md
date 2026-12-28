@@ -72,4 +72,4 @@
 
 图 4A 的误差条来自五次重新抽样并重训。这里固定了训练划分和模型，配对区间只反映测试器件抽样的变化。单次结果不足以检验论文提出的等效训练数据翻倍，也不能当作跨材料、跨器件结构或实测器件的结论。全部回代均使用代理模型，新运行的 TCAD 仿真次数为零。
 
-[训练和复核命令](protocol.md#7-训练与比较逆向网络) · [训练代码](../train_inverse.py) · [评分代码](../score_inverse.py) · [配对统计](../compare_inverse.py)
+[训练和复核命令](protocol.md#7-训练与比较逆向网络) · [训练代码](../ws2/paper/train_inverse.py) · [评分代码](../ws2/paper/score_inverse.py) · [配对统计](../ws2/paper/compare_inverse.py)

@@ -2,9 +2,9 @@
 
 **再给你六次电流测量机会，你会把它们用在哪三个栅压上？** 选一颗仿真晶体管试试，看你选的位置和模型选的位置，谁能更准确地估计肖特基势垒。
 
-[**打开中文互动演示 ↗**](https://sherrowvetschkb392.github.io/bennett-tcad-reproduction/?lang=zh#49) · [English](README.md) · [数据来源与引用](DATA.md) · [论文复现记录](REPRODUCTION.md) · [结果总表](results/interval/comparison.csv)
+[**打开中文互动演示 ↗**](https://sherrowvetschkb392.github.io/bennett-tcad-reproduction/?lang=zh#49) · [English](README.md) · [项目导航](docs/README.md) · [数据来源与引用](DATA.md) · [论文复现记录](REPRODUCTION.md) · [结果总表](results/interval/comparison.csv)
 
-[![第 49 号仿真晶体管的真实回放截图，复测三个栅压后，势垒绝对误差从 69.39 降至 31.23 meV。点击打开中文互动演示。](docs/replay-preview.png)](https://sherrowvetschkb392.github.io/bennett-tcad-reproduction/?lang=zh#49)
+[![第 49 号仿真晶体管的真实回放截图，复测三个栅压后，势垒绝对误差从 69.39 降至 31.23 meV。点击打开中文互动演示。](docs/web/replay-preview.png)](https://sherrowvetschkb392.github.io/bennett-tcad-reproduction/?lang=zh#49)
 
 可以先看[第 49 号，误差变小](https://sherrowvetschkb392.github.io/bennett-tcad-reproduction/?lang=zh#49)，再看[第 75 号，误差变大](https://sherrowvetschkb392.github.io/bennett-tcad-reproduction/?lang=zh#75)和[第 39 号，初测即停](https://sherrowvetschkb392.github.io/bennett-tcad-reproduction/?lang=zh#39)。网页版回放 100 颗仿真器件的预计算结果，Python 版在本地运行模型。
 
@@ -34,7 +34,7 @@
 
 **复测是否值得，取决于两次读数的误差有多相似。** 误差相关系数提高到 0.8 后，全体平均超差从最佳固定方案的 854.13 颗降到 846.38 颗，中段平均只差 0.125 颗。本实验的报告下限设为原来的 5 倍，对数噪声标准差为 0.01 decade。没有验证真实仪器耗时、实物器件或其他材料体系。
 
-[逐轮结果](results/interval/repeats.csv) · [56 种组合](results/interval/fixed_triples.csv) · [实验计划](docs/repeat_plan.md) · [完整实验](docs/repeat.md) · [为什么部分器件会被低估](docs/interval.md)
+[逐轮结果](results/interval/repeats.csv) · [56 种组合](results/interval/fixed_triples.csv) · [实验计划](docs/plans/repeat_plan.md) · [完整实验](docs/repeat.md) · [为什么部分器件会被低估](docs/interval.md)
 
 ## 自己运行
 
@@ -54,12 +54,12 @@ python repeat_meter.py --device 49
 [![自动核验](https://github.com/sherrowvetschkb392/bennett-tcad-reproduction/actions/workflows/verify.yml/badge.svg)](https://github.com/sherrowvetschkb392/bennett-tcad-reproduction/actions/workflows/verify.yml)
 
 ```sh
-python -m pip install -r requirements-study.txt
+python -m pip install -r requirements/study.txt
 python -m unittest discover -q
-python repeat_audit.py
+python -m ws2.measurement.repeat_audit
 ```
 
-从原始数据重新计算则继续运行 `python fetch.py`、`python interval.py`、`python repeat.py` 和 `python repeat_audit.py`。首次下载约 127 MB，复跑会更新相应结果文件。[数据版本、划分与校验](DATA.md) · [完整训练步骤](docs/protocol.md)
+从原始数据重新计算则继续运行 `python -m ws2.paper.fetch`、`python -m ws2.measurement.interval`、`python -m ws2.measurement.repeat` 和 `python -m ws2.measurement.repeat_audit`。首次下载约 127 MB，复跑会更新相应结果文件。[数据版本、划分与校验](DATA.md) · [完整训练步骤](docs/protocol.md)
 
 ## 原论文复现到了哪一步
 

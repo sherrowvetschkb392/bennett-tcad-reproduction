@@ -6,7 +6,7 @@
 
 ## 1. 固定预算，重做上一次的对照
 
-[运行前写下的方案](sampling_plan.md)规定了划分、选点、输入、训练和指标。每颗器件在 0.1 V 和 1 V 漏压各测 8 点，含端点，按漏压和栅压排序。沿用[复现预处理](protocol.md)插值后的对数电流。网络看不到其余 48 个网格点。插值本身用到了上游密扫数据，实际只测 16 点的效果仍需验证。
+[运行前写下的方案](plans/sampling_plan.md)规定了划分、选点、输入、训练和指标。每颗器件在 0.1 V 和 1 V 漏压各测 8 点，含端点，按漏压和栅压排序。沿用[复现预处理](protocol.md)插值后的对数电流。网络看不到其余 48 个网格点。插值本身用到了上游密扫数据，实际只测 16 点的效果仍需验证。
 
 原训练池 25,000 颗按器件分三折。每轮 12,500 颗用于选点、缩放及训练，约 4,167 颗只用于挑选验证平均绝对误差最低的轮次，余下约 8,333 颗做检验。每颗器件只做一次检验。原库 1,000 个 TEST 文件随档案读取后立即排除。不同轮次的训练集有重叠，早期探索也查看过同一仿真库。
 
@@ -83,18 +83,18 @@ MedAE 的单位是 meV。带噪训练使电流比模型在独立噪声下的严�
 ```powershell
 py -3.10 -m venv .venv
 $py = ".\.venv\Scripts\python.exe"
-& $py -m pip install -r requirements-win-py310.lock
-& $py fetch.py
-& $py sampling.py --workers 8
-& $py sampling_audit.py
-& $py sampling_noise.py
-& $py sampling_correlation.py
+& $py -m pip install -r requirements/win-py310.lock
+& $py -m ws2.paper.fetch
+& $py -m ws2.design.sampling --workers 8
+& $py -m ws2.design.sampling_audit
+& $py -m ws2.design.sampling_noise
+& $py -m ws2.design.sampling_correlation
 & $py -m unittest discover -v
 ```
 
-[主实验代码](../sampling.py)训练 90 个网络。两层各 64 个 ReLU 单元，输入 16 维，Adam 初始学习率 0.002，批大小 256。训练 100 轮，每五轮在干净验证集选一次。预测目标为 (势垒 meV − 260) / 250。势垒沿用论文 5.01 eV 功函数标尺，比原评分代码整体高 10 meV，误差不变。[增训代码](../sampling_noise.py)训练 36 个网络，[相关性检查](../sampling_correlation.py)另行重跑 36 个匹配网络。重复运行不增加独立样本数。
+[主实验代码](../ws2/design/sampling.py)训练 90 个网络。两层各 64 个 ReLU 单元，输入 16 维，Adam 初始学习率 0.002，批大小 256。训练 100 轮，每五轮在干净验证集选一次。预测目标为 (势垒 meV − 260) / 250。势垒沿用论文 5.01 eV 功函数标尺，比原评分代码整体高 10 meV，误差不变。[增训代码](../ws2/design/sampling_noise.py)训练 36 个网络，[相关性检查](../ws2/design/sampling_correlation.py)另行重跑 36 个匹配网络。重复运行不增加独立样本数。
 
-仅复核已归档数据时，运行 [sampling_audit.py](../sampling_audit.py) 和 [test_sampling.py](../test_sampling.py) 即可，无需重新训练。所有输出位于 [results/sampling](../results/sampling)。
+仅复核已归档数据时，在仓库根目录运行 [`python -m ws2.design.sampling_audit`](../ws2/design/sampling_audit.py) 和 [`python -m unittest tests.test_sampling`](../tests/test_sampling.py) 即可，无需重新训练。所有输出位于 [results/sampling](../results/sampling)。
 
 | 核查目标 | 存档 |
 |---|---|

@@ -1,6 +1,6 @@
 # 两层隐藏层各缩到 176 个单元，能保留多少精度？
 
-这是在 Bennett 等人的二维晶体管参数提取复现基础上做的宽度对照。原网络及其所有结果都保留。[分析计划](width_plan.md)先于小网络训练写入提交 `f3e8919`。外部研究者可通过提交历史检查比较项目和阈值。
+这是在 Bennett 等人的二维晶体管参数提取复现基础上做的宽度对照。原网络及其所有结果都保留。[分析计划](plans/width_plan.md)先于小网络训练写入提交 `f3e8919`。外部研究者可通过提交历史检查比较项目和阈值。
 
 **本次保留原网络作为参数提取基准。** 训练参数量缩小约 49.65 倍后，回代 R² 第 5 百分位仅下降 0.001995。但在预先约定的 10% 误差增幅门槛下，迁移率、肖特基势垒和有效态密度三项未通过。[判定记录](../results/inverse_w176_500/decision.json)
 
@@ -52,11 +52,11 @@
 
 ```powershell
 $py = ".\.venv\Scripts\python.exe"
-& $py fetch.py
-& $py score_inverse.py --replay
-& $py score_inverse.py --width 176 --replay
-& $py compare_width.py
-& $py export_compact.py --verify
+& $py -m ws2.paper.fetch
+& $py -m ws2.paper.score_inverse --replay
+& $py -m ws2.paper.score_inverse --width 176 --replay
+& $py -m ws2.width.compare_width
+& $py -m ws2.width.export_compact --verify
 & $py -m unittest discover -v
 ```
 
@@ -71,19 +71,19 @@ $py = ".\.venv\Scripts\python.exe"
 $previous = $env:TF_NUM_INTRAOP_THREADS
 try {
     $env:TF_NUM_INTRAOP_THREADS = "6"
-    & $py train_inverse.py --width 176 --direct
+    & $py -m ws2.paper.train_inverse --width 176 --direct
     if ($LASTEXITCODE) { throw "Direct training failed" }
     $env:TF_NUM_INTRAOP_THREADS = "10"
-    & $py train_inverse.py --width 176
+    & $py -m ws2.paper.train_inverse --width 176
     if ($LASTEXITCODE) { throw "Augmented training failed" }
 } finally {
     $env:TF_NUM_INTRAOP_THREADS = $previous
 }
-& $py score_inverse.py --width 176
-& $py compare_width.py
-& $py width_validation.py
-& $py width_bench.py
-& $py export_compact.py
+& $py -m ws2.paper.score_inverse --width 176
+& $py -m ws2.width.compare_width
+& $py -m ws2.width.width_validation
+& $py -m ws2.width.width_bench
+& $py -m ws2.width.export_compact
 & $py -m unittest discover -v
 ```
 

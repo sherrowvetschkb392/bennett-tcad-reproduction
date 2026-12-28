@@ -40,9 +40,9 @@ $$
 按[基础环境说明](protocol.md)准备依赖。已有校验通过的压缩包时可省略第一行。
 
 ```shell
-python fetch.py
-python sensitivity.py
+python -m ws2.paper.fetch
+python -m ws2.paper.sensitivity
 python -m unittest -v test_sensitivity
 ```
 
-[实现](../sensitivity.py) · [逐器件结果与排除原因](../results/sensitivity.csv) · [分组统计](../results/sensitivity.json) · [单元测试](../test_sensitivity.py)
+[实现](../ws2/paper/sensitivity.py) · [逐器件结果与排除原因](../results/sensitivity.csv) · [分组统计](../results/sensitivity.json) · [单元测试](../tests/test_sensitivity.py)

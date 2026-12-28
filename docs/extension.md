@@ -37,9 +37,9 @@ Adam 在第二阶段开始时已重建，故起始步数为每轮 333 批乘 50 
 
 ```powershell
 $py = ".\.venv\Scripts\python.exe"
-& $py fetch.py
-& $py score_inverse.py --width 176 --extended --replay
-& $py compare_extension.py
+& $py -m ws2.paper.fetch
+& $py -m ws2.paper.score_inverse --width 176 --extended --replay
+& $py -m ws2.width.compare_extension
 & $py -m unittest -v test_extension
 ```
 
@@ -49,16 +49,16 @@ $py = ".\.venv\Scripts\python.exe"
 $old = $env:TF_NUM_INTRAOP_THREADS
 try {
     $env:TF_NUM_INTRAOP_THREADS = "10"
-    & $py train_inverse.py --width 176 --restart-control
+    & $py -m ws2.paper.train_inverse --width 176 --restart-control
     if ($LASTEXITCODE) { throw "Restart control failed" }
-    & $py train_inverse.py --width 176 --extend
+    & $py -m ws2.paper.train_inverse --width 176 --extend
     if ($LASTEXITCODE) { throw "Continuation failed" }
 } finally {
     $env:TF_NUM_INTRAOP_THREADS = $old
 }
-& $py score_inverse.py --width 176 --extended
-& $py compare_extension.py --record
+& $py -m ws2.paper.score_inverse --width 176 --extended
+& $py -m ws2.width.compare_extension --record
 & $py -m unittest discover -v
 ```
 
-[权重恢复与选轮](../continue_pretraining.py) · [重启和比较脚本](../compare_extension.py) · [训练记录](../results/inverse_w176_extended/augmented/training.json)
+[权重恢复与选轮](../ws2/width/continue_pretraining.py) · [重启和比较脚本](../ws2/width/compare_extension.py) · [训练记录](../results/inverse_w176_extended/augmented/training.json)

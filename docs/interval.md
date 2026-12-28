@@ -6,7 +6,7 @@
 
 ## 从哪里开始算变差
 
-采用[预先记录的比较](interval_plan.md)。同一颗器件两种下限共用同一组乘性扰动，统一按旧策略在 5F 的读数决定是否补测，共 303,216 个电流。对照中恢复 F 的分辨率时也保持这些位置不动。表内为主扰动 1222，严重超差指势垒绝对误差严格大于 100 meV，有符号误差为预测值减去 TCAD 设定值。
+采用[预先记录的比较](plans/interval_plan.md)。同一颗器件两种下限共用同一组乘性扰动，统一按旧策略在 5F 的读数决定是否补测，共 303,216 个电流。对照中恢复 F 的分辨率时也保持这些位置不动。表内为主扰动 1222，严重超差指势垒绝对误差严格大于 100 meV，有符号误差为预测值减去 TCAD 设定值。
 
 | 这些位置上的估计方法 | 全体超差 | <170 meV 超差 | 170–400 meV 超差 | >400 meV 超差 | 中段平均有符号误差 / meV | 中段绝对误差中位数 / meV |
 |---|---:|---:|---:|---:|---:|---:|
@@ -49,8 +49,8 @@ L 表示低漏压对数电流，R 为同一栅压两漏压的对数电流比。�
 
 ## 复跑
 
-用[读数实验的环境与仿真压缩包](readout.md#从数据到验证)运行 `python interval.py`。输入为作者原有训练库、已导出的旧网络和 5F 重训权重。沿用三折、四组扰动及原补测阈值，未把作者另列的 1,000 颗 TEST 纳入分析。脚本先核对上轮归档指标，再输出新表。
+用[读数实验的环境与仿真压缩包](readout.md#从数据到验证)运行 `python -m ws2.measurement.interval`。输入为作者原有训练库、已导出的旧网络和 5F 重训权重。沿用三折、四组扰动及原补测阈值，未把作者另列的 1,000 颗 TEST 纳入分析。脚本先核对上轮归档指标，再输出新表。
 
-[计算代码](../interval.py) · [分层匹配](../interval_params.py) · [逐颗主扰动记录](../results/interval/devices.csv) · [分组和方向](../results/interval/summary.csv) · [逐组改正和新增超差](../results/interval/changes.csv)
+[计算代码](../ws2/measurement/interval.py) · [分层匹配](../ws2/measurement/interval_params.py) · [逐颗主扰动记录](../results/interval/devices.csv) · [分组和方向](../results/interval/summary.csv) · [逐组改正和新增超差](../results/interval/changes.csv)
 
 draw 0–3 对应 1222、2401、2402、2403，clean 使用 draw 0 的补测名单。f_same 与 f_own 分别表示 F 使用 5F 的名单和自己的名单。under100 统计低估超过 100 meV，over100 统计高估超过 100 meV。参数表中 phi_up 仅匹配势垒与读数，phi_up_hit 另匹配触底类型。

@@ -11,9 +11,9 @@
 在仓库根目录、已安装依赖的 Python 环境中执行。
 
 ```shell
-python fetch.py
-python inverse.py
-python paper_checks.py
+python -m ws2.paper.fetch
+python -m ws2.paper.inverse
+python -m ws2.paper.paper_checks
 ```
 
 | 环节 | 具体操作 | 可检查的量 |
@@ -41,11 +41,11 @@ python paper_checks.py
 | 受主带尾峰值密度 | 10¹³ cm⁻² eV⁻¹ | 0.5246 | 0.6112 |
 | 受主带尾能量宽度 | meV | 41.6566 | 47.5700 |
 
-源字段依次为 mobility、chi0、DOSpeak、DonorConc、DonorEmid、DonorEsig、bandtailconc、bandtailwidth。换算见 [inverse.py 的 PARAMETERS](../inverse.py)。其中势垒高度为 5000 − 1000 × chi0，单位 meV。不同单位之间不能直接用绝对误差值比较难度。
+源字段依次为 mobility、chi0、DOSpeak、DonorConc、DonorEmid、DonorEsig、bandtailconc、bandtailwidth。换算见 [inverse.py 的 PARAMETERS](../ws2/paper/inverse.py)。其中势垒高度为 5000 − 1000 × chi0，单位 meV。不同单位之间不能直接用绝对误差值比较难度。
 
 ## 直接核对补充图 S4、S5
 
-[补充图 S4](https://arxiv.org/pdf/2507.05134v2#page=31) 中的散点只展示 250 颗器件，误差统计用全部 1,000 颗。[核对脚本](../paper_checks.py)从逐器件误差重算每一列绝对误差的中位数和有符号误差的总体标准差。按图中显示的三位小数核对，[16 项全部一致](../results/s4_released.csv)。以势垒高度为例，两者分别为 18.396 和 47.144 meV。该结果强烈支持公开权重与图中数据有关，但汇总数值无法单独证明权重来源或训练划分。
+[补充图 S4](https://arxiv.org/pdf/2507.05134v2#page=31) 中的散点只展示 250 颗器件，误差统计用全部 1,000 颗。[核对脚本](../ws2/paper/paper_checks.py)从逐器件误差重算每一列绝对误差的中位数和有符号误差的总体标准差。按图中显示的三位小数核对，[16 项全部一致](../results/s4_released.csv)。以势垒高度为例，两者分别为 18.396 和 47.144 meV。该结果强烈支持公开权重与图中数据有关，但汇总数值无法单独证明权重来源或训练划分。
 
 [补充材料第 32 页和图 S5](https://arxiv.org/pdf/2507.05134v2#page=32) 讨论受主带尾峰值密度与能量宽度的误差补偿。按同一器件两项误差的乘积小于零计数，我们得到 [772/1,000](../results/s4_s5_released.json)，按整百分数取整与原文 77% 一致。误差的 Pearson 相关系数为 −0.692。这项关联不提供某个参数导致另一个参数提取错误的因果证据。
 

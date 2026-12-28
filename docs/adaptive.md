@@ -12,12 +12,12 @@
 py -3.10 -m venv .venv
 $py = ".\.venv\Scripts\python.exe"
 & $py -m pip install numpy==1.26.4
-& $py adaptive_meter.py --device 22
-& $py adaptive_meter.py --device 0
-& $py adaptive_meter.py --device 5
+& $py -m ws2.replay.adaptive_meter --device 22
+& $py -m ws2.replay.adaptive_meter --device 0
+& $py -m ws2.replay.adaptive_meter --device 5
 ```
 
-[演示代码](../adaptive_meter.py)与[模型和前 100 颗仿真器件的带噪样例](../models/adaptive)配套。可选编号为 0–99。每颗使用对应检验折的模型。下列例子特意展示三种结果。表中势垒均为 meV。
+[演示代码](../ws2/replay/adaptive_meter.py)与[模型和前 100 颗仿真器件的带噪样例](../models/adaptive)配套。可选编号为 0–99。每颗使用对应检验折的模型。下列例子特意展示三种结果。表中势垒均为 meV。
 
 | 编号 | 初测估计 | 实际读数 | 最终估计 | TCAD 设定值 | 误差变化 |
 |---|---:|---:|---:|---:|---|
@@ -29,7 +29,7 @@ $py = ".\.venv\Scripts\python.exe"
 
 ## 方案和数据隔离
 
-[事先记录的计划](adaptive_plan.md)以补测 A 和固定均匀 12 个读数为主要比较。训练池共 25,000 颗。沿用[前轮](increment.md)的三折划分，每轮只在以下互不相交的子集上执行对应环节。
+[事先记录的计划](plans/adaptive_plan.md)以补测 A 和固定均匀 12 个读数为主要比较。训练池共 25,000 颗。沿用[前轮](increment.md)的三折划分，每轮只在以下互不相交的子集上执行对应环节。
 
 | 器件数 | 用途 |
 |---:|---|
@@ -102,23 +102,23 @@ $py = ".\.venv\Scripts\python.exe"
 
 ## 复跑和检查
 
-在仓库根目录，使用[锁定训练环境](../requirements-win-py310.lock)，按顺序执行。完整复跑会更新对应结果文件和本地缓存。直接演示无需这些步骤。
+在仓库根目录，使用[锁定训练环境](../requirements/win-py310.lock)，按顺序执行。完整复跑会更新对应结果文件和本地缓存。直接演示无需这些步骤。
 
 ```powershell
 $py = ".\.venv\Scripts\python.exe"
-& $py -m pip install -r requirements-win-py310.lock
-& $py fetch.py
-& $py adaptive_fit.py
-& $py adaptive.py
-& $py adaptive_export.py
-& $py adaptive_audit.py
+& $py -m pip install -r requirements/win-py310.lock
+& $py -m ws2.paper.fetch
+& $py -m ws2.measurement.adaptive_fit
+& $py -m ws2.measurement.adaptive
+& $py -m ws2.measurement.adaptive_export
+& $py -m ws2.measurement.adaptive_audit
 & $py -m unittest discover -v
 ```
 
-1. [训练各组的势垒网络](../adaptive_fit.py)。最终版 7 种面板、3 折、3 个种子共 63 个网络。按折缓存决策训练集和检验组各面板的反事实预测，便于后续检验。原始输入以及预测缓存不提交。
-2. [训练决策模型并离线回放](../adaptive.py)。第一阶段的决策函数只接收初测特征与分数，进入第三档的选择只允许查看第二阶段已选面板。所有分支结果预先计算，仅用于离线计分。动作确定后再用真值核查。
-3. [导出可执行模型](../adaptive_export.py)。重新训练初测与 B 的 18 个匹配网络，保存纯数值数组。逐折核对导出模型的初测预估、树分数、升级名单与升级后的预测。示例通过读取回调按需请求电流。
-4. [配对审计](../adaptive_audit.py)从主扰动的逐器件表重算变化。[自动测试](../test_adaptive.py)检查划分、测量预算、随机期望、第三档数据访问、超差计数、100 个样例的回放，以及补测时不重复请求原有读数。
+1. [训练各组的势垒网络](../ws2/measurement/adaptive_fit.py)。最终版 7 种面板、3 折、3 个种子共 63 个网络。按折缓存决策训练集和检验组各面板的反事实预测，便于后续检验。原始输入以及预测缓存不提交。
+2. [训练决策模型并离线回放](../ws2/measurement/adaptive.py)。第一阶段的决策函数只接收初测特征与分数，进入第三档的选择只允许查看第二阶段已选面板。所有分支结果预先计算，仅用于离线计分。动作确定后再用真值核查。
+3. [导出可执行模型](../ws2/measurement/adaptive_export.py)。重新训练初测与 B 的 18 个匹配网络，保存纯数值数组。逐折核对导出模型的初测预估、树分数、升级名单与升级后的预测。示例通过读取回调按需请求电流。
+4. [配对审计](../ws2/measurement/adaptive_audit.py)从主扰动的逐器件表重算变化。[自动测试](../tests/test_adaptive.py)检查划分、测量预算、随机期望、第三档数据访问、超差计数、100 个样例的回放，以及补测时不重复请求原有读数。
 
 [测量面板](../results/adaptive/panels.csv) · [验证轨迹](../results/adaptive/validation.csv) · [逐器件预测与动作](../results/adaptive/decisions.csv) · [主表与分组](../results/adaptive/summary.csv) · [逐折得分](../results/adaptive/folds.csv) · [随机分配期望](../results/adaptive/random.csv) · [配对分析](../results/adaptive/paired.csv) · [单颗逐折回放](../results/adaptive/individual.csv) · [单颗主扰动汇总](../results/adaptive/single_summary.csv)
 

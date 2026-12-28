@@ -7,11 +7,11 @@
 本地需要上游压缩包、500 组正向模型，以及两种宽度下直接训练和预训练加微调的检查点。按[训练说明](protocol.md)准备环境后，在仓库根目录运行以下命令。
 
 ```powershell
-& .\.venv\Scripts\python.exe width_validation.py
+& .\.venv\Scripts\python.exe -m ws2.width.width_validation
 & .\.venv\Scripts\python.exe -m unittest -v test_width_validation
 ```
 
-[脚本](../width_validation.py)核对原[验证器件顺序](../results/upstream-500-19700101/split.csv)及训练用正向网络的权重摘要。加上 `--width 2048` 或 `--width 176` 可单独预览某个宽度，不会改动完整的[六行结果表](../results/width_validation.csv)。没有本地权重时仍可以执行第二条命令，核验归档结果和公式。
+[脚本](../ws2/width/width_validation.py)核对原[验证器件顺序](../results/upstream-500-19700101/split.csv)及训练用正向网络的权重摘要。加上 `--width 2048` 或 `--width 176` 可单独预览某个宽度，不会改动完整的[六行结果表](../results/width_validation.csv)。没有本地权重时仍可以执行第二条命令，核验归档结果和公式。
 
 ## 两个数值的来源
 

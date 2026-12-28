@@ -2,7 +2,7 @@
 
 **在这批 WS₂ 仿真器件上，把 8 个栅压全部放在势垒关联最强的区域，预测反而变差。** 相同的两漏压、16 个电流读数、相同的电流比特征，均匀采样的势垒绝对误差中位数是 8.38 meV，集中采样是 12.94 meV。三个检验折和三个初始化种子，九组对照方向一致。
 
-这项研究延续[有限采样实验](sampling.md)。[预设方案](ratio_plan.md)对应下文的输入表示与代理模型扰动。直接回归 TCAD 趋势、重新选点、加强错配对照和多档噪声测试是在看过结果后追加的探索。代码和数据来自[作者公开的仿真库](https://github.com/RKABennett/deep-learning-for-transistor-parameter-extraction/tree/908a185c6dca960c1c7be411957a174d902a2193)。没有运行新 Sentaurus 仿真或实测。
+这项研究延续[有限采样实验](sampling.md)。[预设方案](plans/ratio_plan.md)对应下文的输入表示与代理模型扰动。直接回归 TCAD 趋势、重新选点、加强错配对照和多档噪声测试是在看过结果后追加的探索。代码和数据来自[作者公开的仿真库](https://github.com/RKABennett/deep-learning-for-transistor-parameter-extraction/tree/908a185c6dca960c1c7be411957a174d902a2193)。没有运行新 Sentaurus 仿真或实测。
 
 ## 一次只改变一个参数
 
@@ -105,19 +105,19 @@ ZCA 白化利用训练数据的协方差降低各列间相关性，也会放大�
 
 ## 如何复跑
 
-在仓库根目录使用 [锁定环境](../requirements-win-py310.lock)。若要重新生成上轮用于核对的逐器件预测，先按[上轮复跑步骤](sampling.md)执行 sampling.py。以下分析会覆盖同名结果表。
+在仓库根目录使用 [锁定环境](../requirements/win-py310.lock)。若要重新生成上轮用于核对的逐器件预测，先按[上轮复跑步骤](sampling.md)执行 `python -m ws2.design.sampling`。以下分析会覆盖同名结果表。
 
 ```powershell
 $py = ".\.venv\Scripts\python.exe"
-& $py fetch.py
-& $py ratio_controls.py
-& $py ratio_response.py
-& $py ratio_trends.py
-& $py ratio_stress.py
-& $py ratio_sites.py
+& $py -m ws2.paper.fetch
+& $py -m ws2.design.ratio_controls
+& $py -m ws2.design.ratio_response
+& $py -m ws2.design.ratio_trends
+& $py -m ws2.design.ratio_stress
+& $py -m ws2.design.ratio_sites
 & $py -m unittest discover -v
 ```
 
-[输入对照](../ratio_controls.py)跑了 63 次训练。原始与比值两组共 150,000 个折外预测逐项复现上一轮的存档精度。[参数扰动](../ratio_response.py)只前向推断，[跨器件回归](../ratio_trends.py)直接读取原始仿真文件。[噪声对照](../ratio_stress.py)与[位置对照](../ratio_sites.py)分别进行了 63 和 54 次训练，本轮总计 180 次小网络训练，含重复基准。训练轮次、样本与复现限制沿用[上轮方案](sampling_plan.md)。[测试](../test_ratio.py)检查变换可逆性、错配噪声协方差、差分符号、合成线性趋势、归档统计与重复基线。
+[输入对照](../ws2/design/ratio_controls.py)跑了 63 次训练。原始与比值两组共 150,000 个折外预测逐项复现上一轮的存档精度。[参数扰动](../ws2/design/ratio_response.py)只前向推断，[跨器件回归](../ws2/design/ratio_trends.py)直接读取原始仿真文件。[噪声对照](../ws2/design/ratio_stress.py)与[位置对照](../ws2/design/ratio_sites.py)分别进行了 63 和 54 次训练，本轮总计 180 次小网络训练，含重复基准。训练轮次、样本与复现限制沿用[上轮方案](plans/sampling_plan.md)。[测试](../tests/test_ratio.py)检查变换可逆性、错配噪声协方差、差分符号、合成线性趋势、归档统计与重复基线。
 
 仿真器件、假设噪声与密扫曲线插值限制了外推范围。不能据此宣称真实器件的最佳偏置、无歧义的参数提取或独立的论文验证。

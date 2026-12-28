@@ -20,14 +20,14 @@ python repeat_meter.py --device 39
 | 00075 | 4.9、−0.5、21.1 | 22 | 35.22 | 59.92 |
 | 00039 | 初测后停止 | 8 | 25.36 | 25.36 |
 
-[单颗程序](../repeat_meter.py)先使用初测和补测读数决定复测位置，随后才请求复测值。真实势垒只用于最后的误差计算。第 75 号说明再次测量也可能放大单颗误差。
+[单颗程序](../ws2/replay/repeat_meter.py)先使用初测和补测读数决定复测位置，随后才请求复测值。真实势垒只用于最后的误差计算。第 75 号说明再次测量也可能放大单颗误差。
 
 ## 工作过程
 
 1. 沿用[旧策略](adaptive.md)，先读 4 个栅压下的两组漏极电流。达到补测阈值才再读 4 个栅压。原模型负责这一步。初测后停止的器件只用 8 个读数。按 5F 重新训练的网络负责本页的选点和最终估计。
 2. 对已经读完 16 个电流的器件，用软件依次将一个 log₁₀ 电流加、减 0.01，下限仍为 5F。计算两次预测差的一半。对每个栅压，把两种漏压下的响应平方相加，优先选择分数最高的三个栅压。这个分数描述当前网络对读数变化的敏感程度。它没有使用未知的器件设定参数。
 3. 一次选完三个栅压后，在 0.1 V 和 1 V 漏压下各复测一次。每颗入选器件多读 6 次，总计 22 次。两次测量分别加噪并按 5F 截底，再平均两次报告的对数电流。其他位置保留首读值。同一轮不同方案共享首读、补测名单及同一点的复测误差。
-4. 对每轮分别统计绝对误差超过 100 meV 的颗数。主比较是 170–400 meV 组内逐颗选点与固定最高三个栅压的差异。看到这一比较后，又把八个栅压中所有 56 种三点组合逐一跑完，检查固定对照是否过弱。[原计划和追加检查](repeat_plan.md)
+4. 对每轮分别统计绝对误差超过 100 meV 的颗数。主比较是 170–400 meV 组内逐颗选点与固定最高三个栅压的差异。看到这一比较后，又把八个栅压中所有 56 种三点组合逐一跑完，检查固定对照是否过弱。[原计划和追加检查](plans/repeat_plan.md)
 
 ## 同样的读数预算
 
@@ -77,16 +77,16 @@ python repeat_meter.py --device 39
 
 ## 复跑与核对
 
-从[上轮训练环境](readout.md#从数据到验证)出发。权重已包含在仓库中，完整复跑需要原始数据压缩包。只重算最后的比较表可单独执行 `repeat_audit.py`。
+从[上轮训练环境](readout.md#从数据到验证)出发。权重已包含在仓库中，完整复跑需要原始数据压缩包。只重算最后的比较表可单独执行 `python -m ws2.measurement.repeat_audit`。
 
 ```powershell
-python fetch.py
-python interval.py
-python repeat.py
-python repeat_audit.py
+python -m ws2.paper.fetch
+python -m ws2.measurement.interval
+python -m ws2.measurement.repeat
+python -m ws2.measurement.repeat_audit
 python -m unittest discover -q
 ```
 
-[复测计算](../repeat.py) · [预算和组合核查](../repeat_audit.py) · [分组汇总](../results/interval/comparison.csv) · [逐轮结果](../results/interval/repeats.csv) · [全部固定组合](../results/interval/fixed_triples.csv) · [选点频数](../results/interval/frequency.csv)
+[复测计算](../ws2/measurement/repeat.py) · [预算和组合核查](../ws2/measurement/repeat_audit.py) · [分组汇总](../results/interval/comparison.csv) · [逐轮结果](../results/interval/repeats.csv) · [全部固定组合](../results/interval/fixed_triples.csv) · [选点频数](../results/interval/frequency.csv)
 
 逐轮表里 refit 为重训模型，direct 为旧估计器在相同测点上的对照。none 与 full 没有第 2 次读取，ρ 留空。fixed 为最高栅压，random 为均匀无放回，sensitive 为逐颗选点。gates 使用原 32 点网格的下标，栅压为 −5.9 + 1.8 × 下标，单位 V。汇总表 best_fixed_mean 选一组固定点跑完所列各轮，mean_of_per_draw_minima 允许每轮重新选择。

@@ -2,7 +2,7 @@
 
 在现有 WS₂ 仿真数据上，**16 个读数时，均匀覆盖栅压范围仍是稳妥的选择。只有 8 个读数时，增量选点减少了大误差，代价是典型误差升高。** 这里的读数指一次漏压与栅压组合下的电流，每个栅压都测 0.1 V 和 1.0 V 两次。
 
-[上轮实验](ratio.md)发现按单点势垒关联强度排名会把测量点挤在一起。于是这次先写下[实验方案](increment_plan.md)，再检验每加入一个栅压时，扣除已有读数能解释的部分是否有助于预测。
+[上轮实验](ratio.md)发现按单点势垒关联强度排名会把测量点挤在一起。于是这次先写下[实验方案](plans/increment_plan.md)，再检验每加入一个栅压时，扣除已有读数能解释的部分是否有助于预测。
 
 ## 主要结果
 
@@ -54,13 +54,13 @@ $$
 
 ```powershell
 $py = ".\.venv\Scripts\python.exe"
-& $py fetch.py
-& $py increment.py
-& $py increment_check.py
+& $py -m ws2.paper.fetch
+& $py -m ws2.design.increment
+& $py -m ws2.design.increment_check
 & $py -m unittest discover -v
 ```
 
-[主实验](../increment.py)逐项核对了上轮 16 个读数的均匀方案对应的 24 行汇总结果。[重复检查](../increment_check.py)核对原始扰动结果并生成 10 组新扰动。[自动测试](../test_increment.py)包括线性目标与显式最小二乘的一致性、重复输入对照、两种预算下的电流比变换及归档结果核验。
+[主实验](../ws2/design/increment.py)逐项核对了上轮 16 个读数的均匀方案对应的 24 行汇总结果。[重复检查](../ws2/design/increment_check.py)核对原始扰动结果并生成 10 组新扰动。[自动测试](../tests/test_increment.py)包括线性目标与显式最小二乘的一致性、重复输入对照、两种预算下的电流比变换及归档结果核验。
 
 [每折选点次序](../results/ratio/increment_plans.csv) · [逐折结果](../results/ratio/increment_folds.csv) · [逐种子结果](../results/ratio/increment_seeds.csv) · [汇总](../results/ratio/increment_summary.csv) · [线性模型检验](../results/ratio/increment_linear.csv) · [噪声复查](../results/ratio/increment_draws.csv)
 

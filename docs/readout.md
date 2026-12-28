@@ -9,8 +9,8 @@
 在仓库根目录用装有 NumPy 的 Python 运行。模型和前 100 颗器件的主扰动样例已经存好，无需下载原始数据。
 
 ```powershell
-python readout_meter.py --device 39 --level 5
-python readout_meter.py --device 22 --level 5
+python -m ws2.replay.readout_meter --device 39 --level 5
+python -m ws2.replay.readout_meter --device 22 --level 5
 ```
 
 第 39 号只测了 8 次。栅压为 10.3 V 时，低漏压端报告 5F，高漏压端约 46.82F。F 是原预处理下限。低漏压端触底，说明它的带噪读数可能低于 5F，无法据此确定它等于 F。
@@ -24,7 +24,7 @@ python readout_meter.py --device 22 --level 5
 | 改填触底的 L，保留原先读到的 R | 439.969 | 0.252 |
 | 按新下限重训 | 465.073 | 25.355 |
 
-这颗的 TCAD 设定值为 439.718 meV。选它是为了演示单侧触底。第 22 号测了 16 次，重训把绝对误差从 22.697 降到 0.337 meV。两例都不能代替全体结果。[单颗代码](../readout_meter.py)只按旧策略请求电流，九种计算方式共用这些读数。真值仅用于最后计分。
+这颗的 TCAD 设定值为 439.718 meV。选它是为了演示单侧触底。第 22 号测了 16 次，重训把绝对误差从 22.697 降到 0.337 meV。两例都不能代替全体结果。[单颗代码](../ws2/replay/readout_meter.py)只按旧策略请求电流，九种计算方式共用这些读数。真值仅用于最后计分。
 
 ## 先锁住补测名单，再换估计方法
 
@@ -73,7 +73,7 @@ python readout_meter.py --device 22 --level 5
 
 ## 下限和测量顺序怎样影响原模型
 
-[论文补充材料第 4 节](https://poplab.stanford.edu/pdfs/Bennett-DeepLearningModelFitting2D-res26.pdf#page=18)说明作者人为设置电流下限，避免模型依赖仪器无法可靠分辨的小电流，仿真和实验输入均采用这一处理。这里沿用[上游预处理的本地实现](../recheck.py)中 F = 5 × 10⁻¹¹ 的数值标尺。论文用宽度归一化电流表示下限，本页只比较 F 的倍数。5F 是设定的报告下限，不能解读成噪声标准差增大 5 倍。
+[论文补充材料第 4 节](https://poplab.stanford.edu/pdfs/Bennett-DeepLearningModelFitting2D-res26.pdf#page=18)说明作者人为设置电流下限，避免模型依赖仪器无法可靠分辨的小电流，仿真和实验输入均采用这一处理。这里沿用[上游预处理的本地实现](../ws2/paper/recheck.py)中 F = 5 × 10⁻¹¹ 的数值标尺。论文用宽度归一化电流表示下限，本页只比较 F 的倍数。5F 是设定的报告下限，不能解读成噪声标准差增大 5 倍。
 
 **先加扰动，再截到下限。** 在每条 0.1 V 和 1 V 漏压曲线上，对 log₁₀|I| 插值到原有 32 个栅压点，取 B 面板的 16 列。上轮按原流程先截底，再向对数值加标准差 0.01 的独立正态扰动。新流程先加同样的扰动，再应用下限。若有加性误差，在还原为线性电流后加入。此时非正读数也直接截到下限。原始仿真点的绝对值操作和模拟读数的处理分开执行。
 
@@ -112,18 +112,18 @@ python readout_meter.py --device 22 --level 5
 1. **固定数据和划分。** 读取编号 00000–24999 的器件，势垒按[本分支的约定](sampling.md)取 5010 − 1000χ₀ meV。保留原先的三折轮换，每折 12,500 颗训练、1,000 颗验证、约 3,167 颗拟合补测策略并设阈值、8,333 或 8,334 颗检验。三折合并后每颗检验一次。作者另列的 1,000 颗 TEST 未用于本轮。这批 25,000 颗已在前几轮用于探索。
 2. **回放原策略。** 初测取栅压 −5.9、10.3、33.7、49.9 V，必要时再取 −4.1、−0.5、4.9、21.1 V，每点两个漏压。按旧网络与原树模型的分数决定补测，阈值沿用决策训练集的中位数。代码另算测满 16 点的对照，未测量的值不会流入补测决策或最终估计。
 3. **逐折重训。** 初测与 B 面板各用隐藏层为 64、64 的全连接回归网络，三个种子 1、2、3 分别训练后取预测均值。沿用 100 轮训练、每轮一半样本截底后加扰动、每 5 轮在无噪声验证集根据平均绝对误差选模型。只改下限。F、2F、5F 各 18 个网络，F 的全部导出参数与旧模型按绝对容差 10⁻¹⁰ 核对。均值填充仅用本折训练行中对应列低于或等于新下限的样本，先按 F 截底再平均对数值。空列保留报告值。
-4. **检验与追踪。** [最初计划](readout_plan.md)先于噪声实验。[补救方案的记录](readout_recovery_plan.md)按看到结果的先后区分重训、按触底切换和特征替换。触底按模拟器精确输出的下限编码判断，实际硬件还要核对量程、舍入和下限标志。独立实测验证前，不能把本轮最佳数字当成仪器性能。
+4. **检验与追踪。** [最初计划](plans/readout_plan.md)先于噪声实验。[补救方案的记录](plans/readout_recovery_plan.md)按看到结果的先后区分重训、按触底切换和特征替换。触底按模拟器精确输出的下限编码判断，实际硬件还要核对量程、舍入和下限标志。独立实测验证前，不能把本轮最佳数字当成仪器性能。
 
-在 Windows 上使用 Python 3.10。若使用仓库中已提交的权重，可跳过 `readout_fit.py`。如果要连旧策略一起重训，先执行[上轮复跑步骤](adaptive.md#复跑和检查)。
+在 Windows 上使用 Python 3.10。若使用仓库中已提交的权重，可跳过 `python -m ws2.measurement.readout_fit`。如果要连旧策略一起重训，先执行[上轮复跑步骤](adaptive.md#复跑和检查)。
 
 ```powershell
 py -3.10 -m venv .venv
 $py = ".\.venv\Scripts\python.exe"
-& $py -m pip install -r requirements-win-py310.lock
-& $py fetch.py
-& $py readout.py
-& $py readout_fit.py
-& $py readout_recovery.py
+& $py -m pip install -r requirements/win-py310.lock
+& $py -m ws2.paper.fetch
+& $py -m ws2.measurement.readout
+& $py -m ws2.measurement.readout_fit
+& $py -m ws2.measurement.readout_recovery
 & $py -m unittest discover -v
 ```
 

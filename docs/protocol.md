@@ -12,18 +12,18 @@ Set-Location -LiteralPath .\bennett-tcad-reproduction
 git rev-parse HEAD
 py -3.10 -m venv .venv
 $py = ".\.venv\Scripts\python.exe"
-& $py -m pip install -r requirements-win-py310.lock
+& $py -m pip install -r requirements/win-py310.lock
 & $py -m pip check
 ```
 
 本次运行使用 Windows、CPU、Python 3.10、TensorFlow 2.17.1、Keras 3.6.0、NumPy 1.26.4、SciPy 1.11.4、h5py 3.13.0。依赖检查通过。训练打开确定性运算，默认算子内 8 线程、算子间 2 线程。不同 CPU 指令、设备与库版本仍可能改变浮点数及早停时刻。
 
-非 Windows 环境可按 requirements-tf.txt 安装主要依赖。仅运行纯 NumPy 评分时用 requirements.txt。正、逆向 NumPy 重算默认在导入依赖前将 OpenBLAS 线程数设为 3，已有的环境变量优先。第一次运行会写入 results，建议在独立克隆中运行，便于用 git diff 与本次记录比较。
+非 Windows 环境可按 requirements/tf.txt 安装主要依赖。仅运行纯 NumPy 评分时用 requirements.txt。正、逆向 NumPy 重算默认在导入依赖前将 OpenBLAS 线程数设为 3，已有的环境变量优先。第一次运行会写入 results，建议在独立克隆中运行，便于用 git diff 与本次记录比较。
 
 ## 2. 下载并验证上游输入
 
 ```powershell
-& $py fetch.py
+& $py -m ws2.paper.fetch
 ```
 
 上游固定到 [908a185c6dca960c1c7be411957a174d902a2193](https://github.com/RKABennett/deep-learning-for-transistor-parameter-extraction/tree/908a185c6dca960c1c7be411957a174d902a2193)。ZIP 的 SHA-256 为 `fbecd8279b84bef01a577e0dd519b79c31bbf1c24a213c18c6c2daa09450fbb8`。如果 GitHub 重新打包导致散列改变，应先检查提交与文件内容。下载脚本不会覆盖校验失败的已有文件。权重的独立散列见 [audit.json](../results/audit.json)。
@@ -39,7 +39,7 @@ $py = ".\.venv\Scripts\python.exe"
 ## 3. 预处理、正向推理与 S3 评分
 
 ```powershell
-& $py recheck.py
+& $py -m ws2.paper.recheck
 Get-Content -LiteralPath .\results\s3.csv
 ```
 
@@ -65,10 +65,10 @@ $$
 ## 4. 逆向权重与回代
 
 ```powershell
-& $py inverse.py
-& $py paper_checks.py
-& $py probe_barrier.py
-& $py sensitivity.py
+& $py -m ws2.paper.inverse
+& $py -m ws2.paper.paper_checks
+& $py -m ws2.paper.probe_barrier
+& $py -m ws2.paper.sensitivity
 Get-Content -LiteralPath .\results\inverse_parameters.csv
 ```
 
@@ -77,8 +77,8 @@ Get-Content -LiteralPath .\results\inverse_parameters.csv
 ## 5. 核查缩放、分数定义和独立实现
 
 ```powershell
-& $py audit.py
-& $py verify_keras.py
+& $py -m ws2.paper.audit
+& $py -m ws2.paper.verify_keras
 ```
 
 - 26,000 个八维参数向量均不同。全体样本的 DOSpeak 最小值来自 TEST_25064，DonorEmid 最大值来自 TEST_25543。数据池没有完全重复的参数向量，仍不能排除相近参数样本。
@@ -88,8 +88,8 @@ Get-Content -LiteralPath .\results\inverse_parameters.csv
 ## 6. 从随机权重重训正向网络
 
 ```powershell
-& $py train_forward.py --size 500 --seed 19700101 --scaling upstream
-& $py train_forward.py --size 500 --seed 19700101 --scaling train
+& $py -m ws2.paper.train_forward --size 500 --seed 19700101 --scaling upstream
+& $py -m ws2.paper.train_forward --size 500 --seed 19700101 --scaling train
 ```
 
 训练脚本先校验 ZIP，再从中取出固定的五个 Python 模块及配置到临时目录。使用作者的网络、损失和训练函数，只将原本用于打印的回调换成逐轮日志。每轮都记录训练和验证损失，权重按验证损失选择。脚本没有用测试分数决定停止时间。
@@ -104,7 +104,7 @@ Get-Content -LiteralPath .\results\inverse_parameters.csv
 ## 7. 训练与比较逆向网络
 
 ```powershell
-& $py train_inverse.py --smoke
+& $py -m ws2.paper.train_inverse --smoke
 ```
 
 先加载第 6 步的 upstream 本地权重，重新推理并核对 1,000 个测试得分。再用该正向网络合成 512 个样本，调用上游预训练、微调函数各 1 轮，最后用公开的大正向网络回代。只检查形状与有限性。该命令的结果不作为论文定量结论。见 [运行记录](../results/inverse_smoke.json)。
@@ -115,16 +115,16 @@ Get-Content -LiteralPath .\results\inverse_parameters.csv
 $oldThreads = $env:TF_NUM_INTRAOP_THREADS
 try {
     $env:TF_NUM_INTRAOP_THREADS = "6"
-    & $py train_inverse.py --direct
+    & $py -m ws2.paper.train_inverse --direct
     if ($LASTEXITCODE) { throw "Direct training failed" }
     $env:TF_NUM_INTRAOP_THREADS = "10"
-    & $py train_inverse.py
+    & $py -m ws2.paper.train_inverse
     if ($LASTEXITCODE) { throw "Augmented training failed" }
 } finally {
     $env:TF_NUM_INTRAOP_THREADS = $oldThreads
 }
-& $py score_inverse.py
-& $py compare_inverse.py
+& $py -m ws2.paper.score_inverse
+& $py -m ws2.paper.compare_inverse
 ```
 
 - 两组都先验证划分 ID 和正向检查点。按作者示例构建两个逆向网络，均取第二个的初始权重。记录其权重数组和正向数组的 SHA-256，结束后核实正向参数没有变动。分阶段加载正向权重，随机状态与连续运行上游 demo 可能有差别。
@@ -138,8 +138,8 @@ try {
 若只希望核验本仓库保存的正向回代和物理量误差，可在下载数据后直接运行下面两条命令，只需 requirements.txt 中的基础依赖。
 
 ```powershell
-& $py score_inverse.py --replay
-& $py compare_inverse.py
+& $py -m ws2.paper.score_inverse --replay
+& $py -m ws2.paper.compare_inverse
 ```
 
 脚本读取 [inverse_500](../results/inverse_500) 各目录中的 estimates.csv。文件列名与物理参数一致，数值为网络的八个归一化输出。势垒列存的是对应的归一化 chi0 坐标，换算为 meV 后才取差值。回代评分始终使用公开的 25,000 组正向网络。test.csv 中四个通道列是各通道的 R²，error 列为物理单位下的参考值减预测值。数字复核容许 R² 相差 0.00001，误差列绝对容差为 1e−9。此流程不重跑训练，也不要求上传大模型文件。

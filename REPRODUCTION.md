@@ -12,7 +12,7 @@ Bennett 等，[Deep Learning to Automate Parameter Extraction and Model Fitting 
 
 我们将逆向网络的两层隐藏层从 2,048 缩到 176，训练参数量从 5,005,448 降到 100,808。预训练加微调后，回代 R² 第 5 百分位为 0.98215，原网络为 0.98415。但迁移率、势垒和有效态密度的绝对误差中位数分别上升了 13.2%、17.0% 和 12.4%，超过预先约定的 10% 增幅上限。保留原模型作为基准，小模型用于研究推理成本和参数误差。
 
-[实验计划](docs/width_plan.md) · [全部指标与训练步骤](docs/width.md) · [单线程计时](docs/width_bench.md) · [验证损失核对](docs/width_validation.md) · [使用自己的两条扫描曲线](docs/compact.md)
+[实验计划](docs/plans/width_plan.md) · [全部指标与训练步骤](docs/width.md) · [单线程计时](docs/width_bench.md) · [验证损失核对](docs/width_validation.md) · [使用自己的两条扫描曲线](docs/compact.md)
 
 [第 100 轮后的续训对照](docs/extension.md)中，接下来 5 轮的合成验证损失均未改善，模型按原早停规则保留了第 100 轮。重启后直接微调的对照路径重现全部 144 行微调日志和 8,000 项测试预测。
 
@@ -22,8 +22,8 @@ Bennett 等，[Deep Learning to Automate Parameter Extraction and Model Fitting 
 py -3.10 -m venv .venv
 $py = ".\.venv\Scripts\python.exe"
 & $py -m pip install -r requirements.txt
-& $py fetch.py
-& $py compact.py --device TEST_25000
+& $py -m ws2.paper.fetch
+& $py -m ws2.width.compact --device TEST_25000
 ```
 
 该示例针对论文中的 WS₂ 结构和偏压条件。预处理和模型输出均按作者代码定义。未在实测器件上验证。
@@ -58,26 +58,26 @@ $py = ".\.venv\Scripts\python.exe"
 ```powershell
 py -3.10 -m venv .venv
 $py = ".\.venv\Scripts\python.exe"
-& $py -m pip install -r requirements-win-py310.lock
-& $py fetch.py
-& $py recheck.py
-& $py inverse.py
-& $py paper_checks.py
-& $py probe_barrier.py
-& $py sensitivity.py
-& $py audit.py
-& $py verify_keras.py
-& $py train_forward.py --size 500 --seed 19700101 --scaling upstream
-& $py train_forward.py --size 500 --seed 19700101 --scaling train
-& $py train_inverse.py --smoke
-& $py train_inverse.py --direct
-& $py train_inverse.py
-& $py score_inverse.py
-& $py compare_inverse.py
+& $py -m pip install -r requirements/win-py310.lock
+& $py -m ws2.paper.fetch
+& $py -m ws2.paper.recheck
+& $py -m ws2.paper.inverse
+& $py -m ws2.paper.paper_checks
+& $py -m ws2.paper.probe_barrier
+& $py -m ws2.paper.sensitivity
+& $py -m ws2.paper.audit
+& $py -m ws2.paper.verify_keras
+& $py -m ws2.paper.train_forward --size 500 --seed 19700101 --scaling upstream
+& $py -m ws2.paper.train_forward --size 500 --seed 19700101 --scaling train
+& $py -m ws2.paper.train_inverse --smoke
+& $py -m ws2.paper.train_inverse --direct
+& $py -m ws2.paper.train_inverse
+& $py -m ws2.paper.score_inverse
+& $py -m ws2.paper.compare_inverse
 & $py -m unittest discover -v
 ```
 
-如果只需复核本次训练的分数，安装 requirements.txt，运行 `python fetch.py`、`python score_inverse.py --replay` 和 `python compare_inverse.py` 即可。直接运行离线测试无需下载上游数据。CPU 线程设置、各步输入输出及局限见[实验步骤](docs/protocol.md)。
+如果只需复核本次训练的分数，安装 requirements.txt，运行 `python -m ws2.paper.fetch`、`python -m ws2.paper.score_inverse --replay` 和 `python -m ws2.paper.compare_inverse` 即可。直接运行离线测试无需下载上游数据。CPU 线程设置、各步输入输出及局限见[实验步骤](docs/protocol.md)。
 
 ## 正向网络重训对照
 

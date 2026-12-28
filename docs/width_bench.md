@@ -1,6 +1,6 @@
 # 逆向推理的参数量、计算量与耗时
 
-按[宽度实验计划](width_plan.md)，两层隐藏层的宽度分别固定为 2,048 和 176。这里使用两种宽度在**直接训练**结束时的权重。预训练与微调不会改变层的尺寸，但下文的数值一致性与计时只针对直接训练的两个检查点。
+按[宽度实验计划](plans/width_plan.md)，两层隐藏层的宽度分别固定为 2,048 和 176。这里使用两种宽度在**直接训练**结束时的权重。预训练与微调不会改变层的尺寸，但下文的数值一致性与计时只针对直接训练的两个检查点。
 
 ## 先把训练结构与推理结构分开
 
@@ -56,20 +56,20 @@ Windows、Intel Core Ultra 9 275HX、NumPy 1.26.4、OpenBLAS 单线程。以下�
 
 ```powershell
 $py = ".\.venv\Scripts\python.exe"
-& $py fetch.py
-& $py train_forward.py --size 500 --seed 19700101 --scaling upstream
+& $py -m ws2.paper.fetch
+& $py -m ws2.paper.train_forward --size 500 --seed 19700101 --scaling upstream
 $previous = $env:TF_NUM_INTRAOP_THREADS
 try {
     $env:TF_NUM_INTRAOP_THREADS = "6"
-    & $py train_inverse.py --direct
-    & $py train_inverse.py --direct --width 176
+    & $py -m ws2.paper.train_inverse --direct
+    & $py -m ws2.paper.train_inverse --direct --width 176
 } finally {
     $env:TF_NUM_INTRAOP_THREADS = $previous
 }
-& $py width_bench.py
+& $py -m ws2.width.width_bench
 & $py -m unittest -v test_width_bench
 ```
 
 没有本地模型的读者可直接运行最后一条命令，检查参数量、裁剪等式与计时记录的汇总。重跑计时还需要 threadpoolctl，已包含在 Windows 训练环境版本清单中。
 
-[测量脚本](../width_bench.py) · [计时原始记录](../results/width_bench.csv) · [权重摘要与数值核验](../results/width_bench.json) · [离线测试](../test_width_bench.py)
+[测量脚本](../ws2/width/width_bench.py) · [计时原始记录](../results/width_bench.csv) · [权重摘要与数值核验](../results/width_bench.json) · [离线测试](../tests/test_width_bench.py)
